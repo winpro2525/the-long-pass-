@@ -14,7 +14,7 @@
     <div id="admin-account" class="admin-account hidden"><span id="admin-owner-avatar" class="admin-account-avatar" aria-hidden="true">ل</span><span class="admin-account-copy"><b id="admin-owner-name">ذا لونغ باس</b><small>صاحب الموقع</small></span><button id="logout-button" class="button button-secondary" type="button">تسجيل الخروج</button></div>
   </header>
   <main id="main-content" class="wrap page-main admin-main">
-    <section id="admin-login" class="admin-login">
+    <section id="admin-login" class="admin-login" data-3d data-3d-strength="0.35">
       <div class="admin-login-copy">
         <p class="admin-kicker">مساحة المالك</p>
         <h1>لوحة التحكم</h1>
@@ -40,7 +40,7 @@
         <a class="active" href="#admin-panel" aria-current="page">عام</a><a href="#profile-settings">الملف التعريفي</a><a href="#content-library">الأعمال والمنشورات</a><a href="#visitor-comments">التعليقات</a><a href="#content-editor">إضافة محتوى</a>
       </nav>
       <div class="admin-columns">
-        <section id="content-editor" class="admin-card" data-3d data-3d-strength="0.25">
+        <section id="content-editor" class="admin-card" data-3d data-3d-strength="0.55">
           <div class="admin-card-heading"><div><p class="eyebrow">مشاركة جديدة</p><h2 id="editor-title">إضافة عمل أو منشور</h2></div></div>
           <p class="admin-card-intro">شارك عملاً جديداً أو اكتب منشوراً مع جمهورك.</p>
           <form id="item-form" class="stack-form">
@@ -53,7 +53,7 @@
             <div class="button-row"><button class="button button-primary" type="submit">حفظ المحتوى</button><button id="reset-item" class="button button-secondary" type="button">تفريغ النموذج</button></div>
           </form>
         </section>
-        <section id="profile-settings" class="admin-card" data-3d data-3d-strength="0.25">
+        <section id="profile-settings" class="admin-card" data-3d data-3d-strength="0.55">
           <div class="admin-card-heading"><div><p class="eyebrow">هويتك على الموقع</p><h2>الملف التعريفي</h2></div></div>
           <p class="admin-card-intro">معلوماتك كما تظهر للزوار في صفحة «عنّي».</p>
           <form id="profile-form" class="stack-form">
@@ -66,12 +66,12 @@
         </section>
       </div>
       <div class="admin-list-grid">
-        <section id="visitor-comments" class="admin-card admin-list-section" data-3d data-3d-strength="0.2">
+        <section id="visitor-comments" class="admin-card admin-list-section" data-3d data-3d-strength="0.35">
           <div class="admin-card-heading"><div><p class="eyebrow">تفاعل الزوار</p><h2>تعليقات الزوار</h2></div></div>
           <p class="admin-card-intro">آخر ما كتبه الزوار على أعمالك ومنشوراتك.</p>
           <div id="admin-comments" class="admin-list"></div>
         </section>
-        <section id="content-library" class="admin-card admin-list-section" data-3d data-3d-strength="0.2">
+        <section id="content-library" class="admin-card admin-list-section" data-3d data-3d-strength="0.35">
           <div class="admin-card-heading"><div><p class="eyebrow">محتواك</p><h2>الأعمال والمنشورات</h2></div></div>
           <p class="admin-card-intro">المسودات والمنشورات التي تديرها.</p>
           <div id="admin-items" class="admin-list"></div>

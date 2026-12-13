@@ -126,6 +126,19 @@ test('admin forms group related fields into compact paired rows', () => {
   assert.match(css, /@media\(max-width:560px\)[\s\S]*?\.admin-form-grid,\.admin-form-checks\{grid-template-columns:1fr\}/);
 });
 
+test('admin interactions keep section navigation current and restore layered 3D feedback', () => {
+  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  assert.match(html, /id="admin-login"[^>]*data-3d/);
+  assert.match(html, /id="content-editor"[^>]*data-3d-strength="0\.55"/);
+  assert.match(html, /id="profile-settings"[^>]*data-3d-strength="0\.55"/);
+  assert.match(js, /new IntersectionObserver\(entries =>/);
+  assert.match(js, /setActiveDashboardLink\(visible\[0\]\.target\.id\)/);
+  assert.match(js, /link\.setAttribute\('aria-current', 'location'\)/);
+  assert.match(css, /\.admin-card\[data-3d\]\.is-3d-active\{[^}]*rotateX\(var\(--tilt-x/);
+  assert.match(css, /\.button-primary:hover\{[^}]*transform:translateY\(-2px\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?admin-actions button:hover[^}]*transform:none!important/);
+});
+
 test('admin canvas uses its own wider width and readable form scale', () => {
   assert.match(css, /body\[data-page="admin"\] \.admin-main\{[^}]*width:min\(1380px,calc\(100% - 48px\)\)/);
   assert.match(css, /body\[data-page="admin"\] \.stack-form label\{[^}]*font-size:\.9rem/);

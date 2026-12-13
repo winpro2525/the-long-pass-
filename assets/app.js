@@ -274,15 +274,34 @@
 
   async function adminStart() {
     const login = $('#admin-login'), panel = $('#admin-panel'), loginError = $('#login-error');
+    const dashboardNav = $('.admin-dashboard-nav');
+    const dashboardLinks = $$('a[href^="#"]', dashboardNav || document);
+    const dashboardSections = dashboardLinks.map(link => $(link.getAttribute('href'))).filter(Boolean);
+    const setActiveDashboardLink = id => dashboardLinks.forEach(link => {
+      const active = link.getAttribute('href') === `#${id}`;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    const dashboardObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => Math.abs(a.boundingClientRect.top - 150) - Math.abs(b.boundingClientRect.top - 150));
+      if (visible[0]) setActiveDashboardLink(visible[0].target.id);
+    }, { rootMargin:'-14% 0px -68% 0px', threshold:[0, 0.15, 0.5] }) : null;
+    dashboardLinks.forEach(link => link.addEventListener('click', () => setActiveDashboardLink(link.hash.slice(1))));
+    const observeDashboardSections = () => {
+      dashboardObserver?.disconnect();
+      dashboardSections.forEach(section => dashboardObserver?.observe(section));
+    };
     if (!db) { loginError.textContent = 'تعذّر الاتصال بخدمة الإدارة.'; return; }
     const showPanel = async session => {
-      if (!session) { login.classList.remove('hidden'); panel.classList.add('hidden'); $('#admin-account').classList.add('hidden'); return; }
+      if (!session) { dashboardObserver?.disconnect(); login.classList.remove('hidden'); panel.classList.add('hidden'); $('#admin-account').classList.add('hidden'); return; }
       const { data: isAdmin, error: authorizationError } = await db.rpc('is_admin');
       if (authorizationError || isAdmin !== true) {
         log('warn', 'admin-authorization-failed', authorizationError?.code || 'not_admin');
         await db.auth.signOut(); loginError.textContent = 'هذا الحساب غير مخوّل لإدارة الموقع.'; return;
       }
       login.classList.add('hidden'); panel.classList.remove('hidden'); $('#admin-account').classList.remove('hidden');
+      observeDashboardSections();
       await Promise.all([loadAdminProfile(), loadAdminItems()]);
       await loadAdminComments();
     };
