@@ -103,6 +103,19 @@ test('the visible site brand is consistently LUNA without touching stored profil
   assert.match(js, /display_name:'LUNA'/);
 });
 
+test('published posts use licensed real-photo covers in cards and article pages', () => {
+  const coverSlugs = ['from-idea-to-homepage','calm-interface-colors-spacing','design-to-working-website','ai-news-december-2026'];
+  for (const slug of coverSlugs) {
+    assert.match(js, new RegExp(`'${slug}':\\['[^']+\\.jpg','https://www\\.pexels\\.com/`), `Missing licensed cover mapping for ${slug}`);
+  }
+  for (const file of ['idea-cover.jpg','colors-cover.jpg','website-cover.jpg','news-cover.jpg']) {
+    assert.ok(fs.existsSync(path.join(root, 'assets', 'article-covers', file)), `Missing cover asset ${file}`);
+  }
+  assert.match(js, /function articleCover\(item\)/);
+  assert.match(js, /const photo = articleCover\(item\)/);
+  assert.match(js, /cover-photo-credit/);
+});
+
 test('published article sections render licensed real photographs with credits', () => {
   const keys = ['idea-overview','idea-goal','idea-visitor','idea-content','idea-wireframe','idea-review','color-overview','color-palette','color-contrast','color-spacing','color-mobile','color-review','code-overview','code-components','code-html','code-responsive','code-interaction','code-test','code-workflow'];
   for (const key of keys) assert.ok(js.includes(`'${key}':[`), `Missing illustration mapping for ${key}`);

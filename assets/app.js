@@ -125,10 +125,22 @@
     return { items, commentCounts };
   }
 
+  const ARTICLE_COVERS = Object.freeze({
+    'from-idea-to-homepage':['idea-cover.jpg','https://www.pexels.com/photo/white-printer-paper-196645/','مخطط واجهة موقع مرسوم على دفتر بجانب قلم'],
+    'calm-interface-colors-spacing':['colors-cover.jpg','https://www.pexels.com/photo/pantone-color-swatches-on-designer-s-desk-37663439/','مصمم يختار ألوان الواجهة من عينات لونية'],
+    'design-to-working-website':['website-cover.jpg','https://www.pexels.com/photo/modern-workspace-with-laptop-and-coding-screen-34804019/','حاسوب محمول يعرض بيئة برمجية على مكتب عمل'],
+    'ai-news-december-2026':['news-cover.jpg','https://www.pexels.com/photo/a-team-looking-at-a-laptop-and-collaborating-7643742/','فريق يتعاون حول حاسوب في مساحة عمل حديثة']
+  });
+  function articleCover(item) {
+    const cover = ARTICLE_COVERS[item.slug];
+    if (!cover) return null;
+    return { url:new URL(`assets/article-covers/${encodeURIComponent(cover[0])}`, location.href).href, source:cover[1], alt:cover[2] };
+  }
   function coverMarkup(item) {
-    const url = mediaUrl(item.media_path);
+    const photo = articleCover(item);
+    const url = photo?.url || mediaUrl(item.media_path);
     if (url && /\.(mp4|webm)(\?|$)/i.test(url)) return `<video src="${escapeHtml(url)}" muted playsinline preload="metadata"></video>`;
-    if (url) return `<img src="${escapeHtml(url)}" alt="" loading="lazy">`;
+    if (url) return `<img src="${escapeHtml(url)}" alt="${escapeHtml(photo?.alt || '')}" loading="lazy">`;
     return `<span class="cover-mark" aria-hidden="true">${item.kind === 'work' ? '✳' : '✎'}</span>`;
   }
   function cardMarkup(item, commentsCount = 0) {
@@ -245,8 +257,9 @@
     const root = $('#item-content');
     if (!root) return;
     const kind = item.kind === 'work' ? 'عمل إبداعي' : 'فكرة وملاحظة';
-    const url = mediaUrl(item.media_path);
-    const media = url ? (/\.(mp4|webm)(\?|$)/i.test(url) ? `<video controls playsinline preload="metadata" src="${escapeHtml(url)}"></video>` : `<img src="${escapeHtml(url)}" alt="${escapeHtml(item.title)}">`) : '';
+    const photo = articleCover(item);
+    const url = photo?.url || mediaUrl(item.media_path);
+    const media = url ? (/\.(mp4|webm)(\?|$)/i.test(url) ? `<video controls playsinline preload="metadata" src="${escapeHtml(url)}"></video>` : `<img src="${escapeHtml(url)}" alt="${escapeHtml(photo?.alt || item.title)}">${photo ? `<p class="cover-photo-credit">الصورة: <a href="${escapeHtml(photo.source)}" target="_blank" rel="noopener noreferrer">Pexels</a></p>` : ''}`) : '';
     const external = safeUrl(item.external_url || '');
     root.innerHTML = `<p class="eyebrow">${kind} · ${formatDate(item.created_at)}</p><h1>${escapeHtml(item.title)}</h1><p class="item-summary">${escapeHtml(item.summary)}</p>${media ? `<div class="item-media">${media}</div>` : ''}<div class="item-body">${renderArticleBody(item.body)}</div>${external ? `<p><a class="button button-secondary" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">زيارة رابط العمل</a></p>` : ''}`;
     document.title = `${item.title} — LUNA`;
