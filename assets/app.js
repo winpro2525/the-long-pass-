@@ -500,7 +500,7 @@
       if (!heroRect.width || !heroRect.height || !nameRect.width || !nameRect.height) return;
 
       const reducedMotion = Boolean(motionQuery?.matches);
-      const duration = reducedMotion ? 1500 : 950;
+      const duration = reducedMotion ? 3200 : 2400;
       const yOffsets = [-18, -18, 18, 18];
       bubbles.forEach((bubble, index) => {
         const bubbleRect = bubble.getBoundingClientRect();
@@ -517,7 +517,7 @@
           { transform:'translate3d(0,0,0)', offset:0 },
           { transform:`translate3d(${travelX}px,${travelY}px,18px)`, offset:.5 },
           { transform:'translate3d(0,0,0)', offset:1 }
-        ], { duration, delay:-index * duration / 4, iterations:Infinity, easing:'ease-in-out' }));
+        ], { duration, delay:-index * duration / 4, iterations:Infinity, easing:'cubic-bezier(.45,0,.55,1)' }));
       });
     };
 
