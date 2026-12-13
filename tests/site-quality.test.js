@@ -89,6 +89,20 @@ test('shareable pages include Open Graph and Twitter preview metadata', () => {
   }
 });
 
+test('the visible site brand is consistently LUNA without touching stored profile data', () => {
+  for (const file of ['index.html', 'works.html', 'notes.html', 'about.html', 'item.html', 'admin.html', 'privacy.html']) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(html, /class="brand-mark">L<\/span>/, `${file} logo mark is not L`);
+    assert.match(html, /<b>LUNA<\/b>/, `${file} brand label is not LUNA`);
+    assert.doesNotMatch(html, /ذا لونغ باس/, `${file} still renders the old brand`);
+  }
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+  assert.equal(manifest.short_name, 'LUNA');
+  assert.match(manifest.name, /^LUNA/);
+  assert.match(js, /document\.title = `\$\{item\.title\} — LUNA`/);
+  assert.match(js, /display_name:'LUNA'/);
+});
+
 test('the owner editor explains the profile details and sections of a case study', () => {
   const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   for (const section of ['تخصصك', 'طريقة عملك', 'المشكلة', 'دوري', 'العملية', 'الأدوات', 'النتيجة']) assert.ok(html.includes(section), `Missing owner guidance: ${section}`);

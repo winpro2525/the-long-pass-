@@ -75,7 +75,7 @@
     catch { log('warn', 'like-state-not-persisted'); }
   }
   const formatDate = value => new Intl.DateTimeFormat('ar-DZ', { year:'numeric', month:'short', day:'numeric' }).format(new Date(value));
-  const profileDefaults = { display_name:'ذا لونغ باس', tagline:'مساحة للأعمال والأفكار الإبداعية', bio:'أشارك هنا تجاربي ومشاريعي الإبداعية.', avatar_path:'', contact_email:'', social_links:{} };
+  const profileDefaults = { display_name:'LUNA', tagline:'مساحة للأعمال والأفكار الإبداعية', bio:'أشارك هنا تجاربي ومشاريعي الإبداعية.', avatar_path:'', contact_email:'', social_links:{} };
 
   async function loadProfile() {
     const { data, error } = await db.from('creator_profile').select('*').eq('id', 1).maybeSingle();
@@ -156,8 +156,8 @@
     const media = url ? (/\.(mp4|webm)(\?|$)/i.test(url) ? `<video controls playsinline preload="metadata" src="${escapeHtml(url)}"></video>` : `<img src="${escapeHtml(url)}" alt="${escapeHtml(item.title)}">`) : '';
     const external = safeUrl(item.external_url || '');
     root.innerHTML = `<p class="eyebrow">${kind} · ${formatDate(item.created_at)}</p><h1>${escapeHtml(item.title)}</h1><p class="item-summary">${escapeHtml(item.summary)}</p>${media ? `<div class="item-media">${media}</div>` : ''}<div class="item-body">${escapeHtml(item.body)}</div>${external ? `<p><a class="button button-secondary" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">زيارة رابط العمل</a></p>` : ''}`;
-    document.title = `${item.title} — ذا لونغ باس`;
-    const shareDescription = String(item.summary || item.body || 'عمل إبداعي من ذا لونغ باس.').slice(0, 200);
+    document.title = `${item.title} — LUNA`;
+    const shareDescription = String(item.summary || item.body || 'عمل إبداعي من LUNA.').slice(0, 200);
     const shareUrl = new URL(location.href); shareUrl.searchParams.set('id', item.id);
     const shareImage = url && /\.(avif|jpe?g|png|webp)(\?|$)/i.test(url) ? url : new URL('icons/icon-512.png', location.href).href;
     const setMeta = (selector, value) => { const node = $(selector); if (node) node.content = value; };
@@ -327,7 +327,7 @@
     const { data, error } = await db.from('creator_profile').select('*').eq('id', 1).single();
     if (error) { log('error', 'admin-profile-load-failed', error.code); toast('تعذّر تحميل الملف التعريفي.', true); return; }
     setForm($('#profile-form'), { ...data, social_links:socialText(data.social_links) });
-    const ownerName = String(data.display_name || 'ذا لونغ باس').trim();
+    const ownerName = String(data.display_name || 'LUNA').trim();
     $('#admin-owner-name').textContent = ownerName;
     $('#admin-owner-avatar').textContent = ownerName.charAt(0) || 'ل';
   }
