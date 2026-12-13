@@ -146,6 +146,17 @@ test('admin canvas uses its own wider width and readable form scale', () => {
   assert.ok(css.includes('@media(max-width:1020px)'));
 });
 
+test('editorial headings and paragraphs receive coordinated frames and safe article formatting', () => {
+  assert.match(css, /main :is\(h1,h2,h3\)\{[^}]*border:1px solid var\(--type-line\)/);
+  assert.match(css, /main p:not\(\.eyebrow\):not\(\.admin-kicker\):not\(\.empty-state\):not\(\.error-message\)\{[^}]*border-inline-start:3px solid var\(--type-accent\)/);
+  assert.match(css, /body\[data-page="admin"\]\{--type-accent:var\(--admin-green\)/);
+  assert.match(css, /@media\(hover:hover\) and \(prefers-reduced-motion:no-preference\)/);
+  assert.match(js, /function formatItemBody\(value\)/);
+  assert.match(js, /class="article-subheading">\$\{escapeHtml\(lines\[0\]\)\}/);
+  assert.match(js, /class="article-paragraph">\$\{lines\.map\(escapeHtml\)\.join\('<br>'\)\}/);
+  assert.match(js, /\$\{formatItemBody\(item\.body\)\}/);
+});
+
 test('dynamic share URLs preserve the item ID understood by the existing route', () => {
   assert.match(js, /shareUrl\.searchParams\.set\('id', item\.id\)/);
 });
