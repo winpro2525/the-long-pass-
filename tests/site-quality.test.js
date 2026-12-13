@@ -103,7 +103,7 @@ test('the visual hero and empty-work states keep a clear route to projects and p
 
 test('admin dashboard sections have an accessible in-page navigation without changing auth hooks', () => {
   const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
-  for (const id of ['admin-login', 'admin-panel', 'login-form', 'profile-form', 'item-form', 'admin-items', 'admin-comments']) assert.match(html, new RegExp(`id="${id}"`), `Missing admin hook: ${id}`);
+  for (const id of ['admin-login', 'admin-panel', 'admin-account', 'admin-owner-name', 'login-form', 'profile-form', 'item-form', 'admin-items', 'admin-comments']) assert.match(html, new RegExp(`id="${id}"`), `Missing admin hook: ${id}`);
   for (const id of ['profile-settings', 'content-editor', 'content-library', 'visitor-comments']) {
     assert.match(html, new RegExp(`id="${id}"`), `Missing dashboard section: ${id}`);
     assert.match(html, new RegExp(`href="#${id}"`), `Missing dashboard navigation link: ${id}`);
@@ -117,6 +117,13 @@ test('admin dashboard has dedicated small-screen layout rules', () => {
   assert.ok(css.includes('body[data-page="admin"]'));
   assert.ok(css.includes('@media(max-width:820px){\n  body[data-page="admin"] .admin-header'));
   assert.ok(css.includes('@media(max-width:560px){\n  body[data-page="admin"] .admin-main'));
+});
+
+test('admin forms group related fields into compact paired rows', () => {
+  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  assert.ok((html.match(/class="admin-form-grid"/g) || []).length >= 4);
+  assert.match(css, /\.admin-form-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(max-width:560px\)[\s\S]*?\.admin-form-grid,\.admin-form-checks\{grid-template-columns:1fr\}/);
 });
 
 test('admin canvas uses its own wider width and readable form scale', () => {

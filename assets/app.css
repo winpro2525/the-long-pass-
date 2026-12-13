@@ -26,9 +26,13 @@ html{perspective:1800px}body{background:radial-gradient(ellipse 700px 460px at 8
 body[data-page="admin"]{--admin-canvas:#f2f0e9;--admin-paper:#fffefa;--admin-line:#deddd4;--admin-ink:#26362f;--admin-green:#30483e;--admin-rust:#b65f43;background:var(--admin-canvas);color:var(--admin-ink)}
 body[data-page="admin"] .admin-header{height:76px;padding-inline:max(24px,calc((100% - 1380px)/2));gap:24px;background:var(--admin-paper);border-bottom:1px solid var(--admin-line);backdrop-filter:none;box-shadow:none}
 body[data-page="admin"] .admin-header .brand-mark{border-radius:9px;background:var(--admin-green);box-shadow:none;color:#fffefa}
-.admin-header-label{display:flex;align-items:center;gap:8px;margin-inline-end:auto;color:#647068;font-size:.76rem;font-weight:700;white-space:nowrap}
-.admin-header-label i{width:7px;height:7px;border-radius:50%;background:var(--admin-rust)}
-body[data-page="admin"] .admin-header nav{gap:6px}
+.admin-account{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.admin-account-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e7e5dc;color:var(--admin-green);font-size:.95rem;font-weight:900}
+.admin-account-copy{min-width:82px}
+.admin-account-copy b,.admin-account-copy small{display:block;line-height:1.45}
+.admin-account-copy b{max-width:150px;overflow:hidden;color:var(--admin-ink);font-size:.8rem;text-overflow:ellipsis;white-space:nowrap}
+.admin-account-copy small{color:#727c74;font-size:.7rem}
+body[data-page="admin"] .admin-header nav{flex:1;justify-content:center;gap:10px}
 body[data-page="admin"] .admin-header nav a{padding:9px 12px;border-radius:7px;color:#626e66;font-size:.9rem}
 body[data-page="admin"] .admin-header nav a:hover{background:#f1eee6;color:var(--admin-green);transform:none;box-shadow:none}
 body[data-page="admin"] .admin-main{width:min(1380px,calc(100% - 48px));max-width:1380px;padding-top:38px;padding-bottom:62px}
@@ -66,7 +70,10 @@ body[data-page="admin"] .admin-card{min-width:0;margin:0 0 18px;padding:27px 28p
 body[data-page="admin"] .admin-card:hover{border-color:#c9c7bd;box-shadow:0 4px 13px rgba(38,54,47,.035)}
 body[data-page="admin"] .admin-card .stack-form{gap:15px}
 body[data-page="admin"] .admin-card-heading h2{font-size:1.3rem}
-.admin-card-intro{margin:0 0 19px;color:#727c74;font-size:.9rem;line-height:1.8}
+.admin-card-intro{margin:0 0 16px;color:#727c74;font-size:.9rem;line-height:1.8}
+.admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-form-grid>label{min-width:0}
+.admin-form-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 body[data-page="admin"] .stack-form label{gap:7px;color:#39483f;font-size:.9rem;font-weight:800}
 body[data-page="admin"] .stack-form input,body[data-page="admin"] .stack-form textarea,body[data-page="admin"] .stack-form select{width:100%;min-height:48px;padding:12px 14px;border:1px solid #d9d9d0;border-radius:7px;background:#fff;color:#26362f;font-size:.95rem;transition:border-color .15s,box-shadow .15s}
 body[data-page="admin"] .stack-form textarea{min-height:112px;line-height:1.8}
@@ -113,7 +120,8 @@ body[data-page="admin"] .site-footer{background:var(--admin-canvas)}
   body[data-page="admin"] .admin-main{padding-top:23px}
   body[data-page="admin"] .admin-header{padding-inline:13px}
   body[data-page="admin"] .admin-header nav a{padding:8px 10px;font-size:.82rem}
-  body[data-page="admin"] .admin-header-label{display:none}
+  .admin-account-copy{display:none}
+  .admin-form-grid,.admin-form-checks{grid-template-columns:1fr}
   .admin-login{grid-template-columns:1fr;gap:20px;margin:14px auto;padding:23px 19px;border-radius:9px}
   .admin-login-copy{padding:5px 4px}
   .admin-login-copy h1{font-size:1.8rem}

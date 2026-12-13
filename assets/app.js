@@ -276,13 +276,13 @@
     const login = $('#admin-login'), panel = $('#admin-panel'), loginError = $('#login-error');
     if (!db) { loginError.textContent = 'تعذّر الاتصال بخدمة الإدارة.'; return; }
     const showPanel = async session => {
-      if (!session) { login.classList.remove('hidden'); panel.classList.add('hidden'); $('#logout-button').classList.add('hidden'); return; }
+      if (!session) { login.classList.remove('hidden'); panel.classList.add('hidden'); $('#admin-account').classList.add('hidden'); return; }
       const { data: isAdmin, error: authorizationError } = await db.rpc('is_admin');
       if (authorizationError || isAdmin !== true) {
         log('warn', 'admin-authorization-failed', authorizationError?.code || 'not_admin');
         await db.auth.signOut(); loginError.textContent = 'هذا الحساب غير مخوّل لإدارة الموقع.'; return;
       }
-      login.classList.add('hidden'); panel.classList.remove('hidden'); $('#logout-button').classList.remove('hidden');
+      login.classList.add('hidden'); panel.classList.remove('hidden'); $('#admin-account').classList.remove('hidden');
       await Promise.all([loadAdminProfile(), loadAdminItems()]);
       await loadAdminComments();
     };
@@ -308,6 +308,9 @@
     const { data, error } = await db.from('creator_profile').select('*').eq('id', 1).single();
     if (error) { log('error', 'admin-profile-load-failed', error.code); toast('تعذّر تحميل الملف التعريفي.', true); return; }
     setForm($('#profile-form'), { ...data, social_links:socialText(data.social_links) });
+    const ownerName = String(data.display_name || 'ذا لونغ باس').trim();
+    $('#admin-owner-name').textContent = ownerName;
+    $('#admin-owner-avatar').textContent = ownerName.charAt(0) || 'ل';
   }
   async function saveProfile(event) {
     event.preventDefault();
@@ -324,6 +327,8 @@
     };
     const { error } = await db.from('creator_profile').upsert(payload);
     if (error) { log('error', 'admin-profile-save-failed', error.code); toast('تعذّر حفظ الملف التعريفي.', true); return; }
+    $('#admin-owner-name').textContent = payload.display_name;
+    $('#admin-owner-avatar').textContent = payload.display_name.charAt(0) || 'ل';
     toast('تم حفظ الملف التعريفي.');
   }
   function resetItemForm() {

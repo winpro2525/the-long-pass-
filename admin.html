@@ -10,9 +10,8 @@
   <a class="skip-link" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
   <header class="site-header admin-header">
     <a class="brand" href="index.html"><span class="brand-mark">ل</span><span><b>ذا لونغ باس</b><small>لوحة المالك</small></span></a>
-    <span class="admin-header-label"><i aria-hidden="true"></i> مساحة خاصة</span>
-    <nav aria-label="روابط الموقع"><a href="index.html">عرض الموقع</a><a href="works.html">الأعمال</a><a href="notes.html">الأفكار</a></nav>
-    <button id="logout-button" class="button button-secondary hidden" type="button">تسجيل الخروج</button>
+    <nav aria-label="روابط الموقع"><a href="index.html">الرئيسية</a><a href="works.html">الأعمال</a><a href="notes.html">المنشورات</a><a href="about.html">عنّي</a></nav>
+    <div id="admin-account" class="admin-account hidden"><span id="admin-owner-avatar" class="admin-account-avatar" aria-hidden="true">ل</span><span class="admin-account-copy"><b id="admin-owner-name">ذا لونغ باس</b><small>صاحب الموقع</small></span><button id="logout-button" class="button button-secondary" type="button">تسجيل الخروج</button></div>
   </header>
   <main id="main-content" class="wrap page-main admin-main">
     <section id="admin-login" class="admin-login">
@@ -46,15 +45,11 @@
           <p class="admin-card-intro">شارك عملاً جديداً أو اكتب منشوراً مع جمهورك.</p>
           <form id="item-form" class="stack-form">
             <input name="id" type="hidden">
-            <label>النوع<select name="kind"><option value="work">عمل إبداعي</option><option value="note">منشور أو فكرة</option></select></label>
-            <label>العنوان<input name="title" maxlength="140" required></label>
-            <label>الرابط المختصر<input name="slug" maxlength="140" dir="ltr" required></label>
-            <label>نبذة قصيرة<input name="summary" maxlength="280"></label>
-            <label>التفاصيل<textarea name="body" rows="8" maxlength="12000" aria-describedby="case-study-help" placeholder="المشكلة: &#10;دوري: &#10;العملية: &#10;الأدوات: &#10;النتيجة:"></textarea><small id="case-study-help" class="muted">لدراسة حالة واضحة، اذكر المشكلة، ودورك، وخطواتك، والأدوات، والنتيجة أو الأثر الموثق.</small></label>
-            <label>صورة أو فيديو<input name="media" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"></label>
-            <label>رابط خارجي اختياري<input name="external_url" type="url" dir="ltr"></label>
-            <label class="check-label"><input name="is_featured" type="checkbox"> عمل مميز</label>
-            <label class="check-label"><input name="is_published" type="checkbox"> منشور للزوار</label>
+            <div class="admin-form-grid"><label>النوع<select name="kind"><option value="work">عمل إبداعي</option><option value="note">منشور أو فكرة</option></select></label><label>العنوان<input name="title" maxlength="140" required></label></div>
+            <div class="admin-form-grid"><label>الرابط المختصر<input name="slug" maxlength="140" dir="ltr" required></label><label>نبذة قصيرة<input name="summary" maxlength="280"></label></div>
+            <label>التفاصيل<textarea name="body" rows="6" maxlength="12000" aria-describedby="case-study-help" placeholder="المشكلة: &#10;دوري: &#10;العملية: &#10;الأدوات: &#10;النتيجة:"></textarea><small id="case-study-help" class="muted">لدراسة حالة واضحة، اذكر المشكلة، ودورك، وخطواتك، والأدوات، والنتيجة أو الأثر الموثق.</small></label>
+            <div class="admin-form-grid"><label>صورة أو فيديو<input name="media" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"></label><label>رابط خارجي اختياري<input name="external_url" type="url" dir="ltr"></label></div>
+            <div class="admin-form-checks"><label class="check-label"><input name="is_featured" type="checkbox"> عمل مميز</label><label class="check-label"><input name="is_published" type="checkbox"> منشور للزوار</label></div>
             <div class="button-row"><button class="button button-primary" type="submit">حفظ المحتوى</button><button id="reset-item" class="button button-secondary" type="button">تفريغ النموذج</button></div>
           </form>
         </section>
@@ -62,12 +57,10 @@
           <div class="admin-card-heading"><div><p class="eyebrow">هويتك على الموقع</p><h2>الملف التعريفي</h2></div></div>
           <p class="admin-card-intro">معلوماتك كما تظهر للزوار في صفحة «عنّي».</p>
           <form id="profile-form" class="stack-form">
-            <label>الاسم الظاهر<input name="display_name" maxlength="80" required></label>
-            <label>العنوان المختصر<input name="tagline" maxlength="140" placeholder="اذكر تخصصك أو نوع الخدمات التي تقدمها" required></label>
-            <label>نبذة<textarea name="bio" rows="5" maxlength="2000" placeholder="عرّف الزائر بخبرتك وطريقة عملك وما يميز مشاريعك."></textarea></label>
-            <label>البريد الظاهر للزوار<input name="contact_email" type="email"></label>
-            <label>رابط صورة الملف<input name="avatar_path" type="url" dir="ltr"></label>
-            <label>روابطك الاجتماعية<textarea name="social_links" rows="4" dir="ltr" aria-describedby="social-help"></textarea><small id="social-help" class="muted">اكتب اسماً ورابطاً في كل سطر، وافصل بينهما بعلامة |. يظهر زر المراسلة للزوار عند إضافة بريدك.</small></label>
+            <div class="admin-form-grid"><label>الاسم الظاهر<input name="display_name" maxlength="80" required></label><label>العنوان المختصر<input name="tagline" maxlength="140" placeholder="اذكر تخصصك أو نوع الخدمات التي تقدمها" required></label></div>
+            <label>نبذة<textarea name="bio" rows="4" maxlength="2000" placeholder="عرّف الزائر بخبرتك وطريقة عملك وما يميز مشاريعك."></textarea></label>
+            <div class="admin-form-grid"><label>البريد الظاهر للزوار<input name="contact_email" type="email"></label><label>رابط صورة الملف<input name="avatar_path" type="url" dir="ltr"></label></div>
+            <label>روابطك الاجتماعية<textarea name="social_links" rows="3" dir="ltr" aria-describedby="social-help"></textarea><small id="social-help" class="muted">اكتب اسماً ورابطاً في كل سطر، وافصل بينهما بعلامة |. يظهر زر المراسلة للزوار عند إضافة بريدك.</small></label>
             <button class="button button-secondary" type="submit">حفظ الملف</button>
           </form>
         </section>
