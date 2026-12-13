@@ -501,6 +501,28 @@
 
       const reducedMotion = Boolean(motionQuery?.matches);
       const duration = reducedMotion ? 16000 : 12000;
+      const impactDuration = duration / 4;
+      const nameStyle = getComputedStyle(target);
+      const heroStyle = getComputedStyle(hero);
+      const baseTextShadow = nameStyle.textShadow;
+      const baseBoxShadow = heroStyle.boxShadow;
+      const baseBorderColor = heroStyle.borderColor;
+      const neonShadow = '0 0 8px var(--teal), 0 0 22px var(--teal), 0 0 42px var(--accent)';
+      const frameGlow = `${baseBoxShadow}, 0 0 0 1px rgba(255,255,255,.9) inset, 0 0 18px 4px var(--teal), 0 0 42px 8px color-mix(in srgb,var(--accent) 60%,transparent)`;
+      animations.push(target.animate([
+        { textShadow:baseTextShadow, transform:'scale(1)', offset:0 },
+        { textShadow:neonShadow, transform:'scale(1.045)', offset:.025 },
+        { textShadow:'0 0 5px var(--teal), 0 0 14px var(--teal)', transform:'scale(1.018)', offset:.1 },
+        { textShadow:baseTextShadow, transform:'scale(1)', offset:.22 },
+        { textShadow:baseTextShadow, transform:'scale(1)', offset:1 }
+      ], { duration:impactDuration, iterations:Infinity, easing:'ease-out' }));
+      animations.push(hero.animate([
+        { boxShadow:baseBoxShadow, borderColor:baseBorderColor, offset:0 },
+        { boxShadow:frameGlow, borderColor:'var(--teal)', offset:.025 },
+        { boxShadow:`${baseBoxShadow}, 0 0 10px 2px var(--teal)`, borderColor:'var(--teal)', offset:.1 },
+        { boxShadow:baseBoxShadow, borderColor:baseBorderColor, offset:.22 },
+        { boxShadow:baseBoxShadow, borderColor:baseBorderColor, offset:1 }
+      ], { duration:impactDuration, iterations:Infinity, easing:'ease-out' }));
       const yOffsets = [-18, -18, 18, 18];
       bubbles.forEach((bubble, index) => {
         const bubbleRect = bubble.getBoundingClientRect();

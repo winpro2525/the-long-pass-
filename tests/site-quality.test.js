@@ -115,6 +115,11 @@ test('home tech bubbles travel to the LUNA title and return in a repeating loop'
   assert.match(js, /duration, delay:-index \* duration \/ 4, iterations:Infinity/);
   assert.match(js, /const duration = reducedMotion \? 16000 : 12000/);
   assert.match(js, /easing:'cubic-bezier\(\.45,0,\.55,1\)'/);
+  assert.match(js, /const impactDuration = duration \/ 4/);
+  assert.match(js, /const neonShadow = '0 0 8px var\(--teal\), 0 0 22px var\(--teal\), 0 0 42px var\(--accent\)'/);
+  assert.match(js, /const frameGlow = `\$\{baseBoxShadow\}.*0 0 18px 4px var\(--teal\)/);
+  assert.match(js, /target\.animate\(\[/);
+  assert.match(js, /hero\.animate\(\[/);
   assert.match(js, /if \(page === 'home'\) bindHeroBubbleJourney\(\)/);
 });
 
