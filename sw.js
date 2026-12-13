@@ -1,6 +1,6 @@
-const VERSION = 'tlp-creator-v12';
+const VERSION = 'tlp-creator-v13';
 const SHELL = [
-  './', './index.html', './works.html', './notes.html', './about.html', './item.html', './admin.html',
+  './', './index.html', './works.html', './notes.html', './about.html', './item.html', './admin.html', './privacy.html',
   './students.html', './announcements.html', './content.html', './exams.html',
   './homework.html', './results.html', './members.html', './hall.html', './chat.html',
   './contact.html', './icons/creator-mark.svg', './assets/app.css', './assets/app.js', './offline.html',

@@ -4,7 +4,6 @@
   const CONFIG = Object.freeze({
     url: 'https://zlpxqwufqevkjomqohdp.supabase.co',
     anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpscHhxd3VmcWV2a2pvbXFvaGRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1NTMwMzksImV4cCI6MjExMDEyOTAzOX0.Yidf7PC0vrYkJy1DmrvYS2s-7-Cm_w24Q3CrU73ibI0',
-    ownerEmail: 'winprowink@gmail.com',
     bucket: 'creator-media'
   });
 
@@ -42,7 +41,8 @@
     toastTimer = setTimeout(() => node.classList.remove('show'), 3200);
   };
 
-  const db = window.supabase?.createClient(CONFIG.url, CONFIG.anonKey, {
+  const page = document.body.dataset.page;
+  const db = page === 'privacy' ? null : window.supabase?.createClient(CONFIG.url, CONFIG.anonKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   let visitorKey;
@@ -261,7 +261,9 @@
     if (!db) { loginError.textContent = 'تعذّر الاتصال بخدمة الإدارة.'; return; }
     const showPanel = async session => {
       if (!session) { login.classList.remove('hidden'); panel.classList.add('hidden'); $('#logout-button').classList.add('hidden'); return; }
-      if (session.user.email?.toLowerCase() !== CONFIG.ownerEmail.toLowerCase()) {
+      const { data: isAdmin, error: authorizationError } = await db.rpc('is_admin');
+      if (authorizationError || isAdmin !== true) {
+        log('warn', 'admin-authorization-failed', authorizationError?.code || 'not_admin');
         await db.auth.signOut(); loginError.textContent = 'هذا الحساب غير مخوّل لإدارة الموقع.'; return;
       }
       login.classList.add('hidden'); panel.classList.remove('hidden'); $('#logout-button').classList.remove('hidden');
@@ -404,8 +406,8 @@
     if (button) toggleLike(button);
   });
   startTheme();
-  if (document.body.dataset.page === 'admin') adminStart();
+  if (page === 'admin') adminStart();
   else if (db) loadPublic();
-  else toast('خدمة المحتوى غير متاحة حالياً.', true);
+  else if (page !== 'privacy') toast('خدمة المحتوى غير متاحة حالياً.', true);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(error => log('warn', 'service-worker-registration-failed', error.name));
 })();
