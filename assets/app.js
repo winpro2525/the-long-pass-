@@ -500,7 +500,7 @@
       if (!heroRect.width || !heroRect.height || !nameRect.width || !nameRect.height) return;
 
       const reducedMotion = Boolean(motionQuery?.matches);
-      const duration = reducedMotion ? 3200 : 2400;
+      const duration = reducedMotion ? 16000 : 12000;
       const yOffsets = [-18, -18, 18, 18];
       bubbles.forEach((bubble, index) => {
         const bubbleRect = bubble.getBoundingClientRect();
