@@ -148,17 +148,6 @@
     renderCards($('#works-grid'), items.filter(item => item.kind === 'work'), counts, 'لا توجد أعمال منشورة حالياً. يمكنك التعرّف على صاحب الموقع من صفحة النبذة.', { href:'about.html', label:'نبذة وتواصل' });
     renderCards($('#notes-grid'), items.filter(item => item.kind === 'note'), counts, 'لا توجد منشورات حالياً.');
   }
-  function formatItemBody(value) {
-    return String(value || '').split(/\n\s*\n/).map(block => block.trim()).filter(Boolean).map(block => {
-      const lines = block.split('\n').map(line => line.trim()).filter(Boolean);
-      const conclusion = block.match(/^الخلاصة[:：]\s*(.*)$/s);
-      if (conclusion) return `<p class="article-paragraph article-conclusion"><strong>الخلاصة</strong> ${escapeHtml(conclusion[1])}</p>`;
-      if (lines.length && lines.every(line => /^•\s/.test(line))) return `<ul class="article-list">${lines.map(line => `<li>${escapeHtml(line.replace(/^•\s*/, ''))}</li>`).join('')}</ul>`;
-      if (lines.length === 1 && /^(?:[٠-٩0-9]+[.)]\s|سير عمل\s|قائمة مراجعة\s)/.test(lines[0])) return `<h2 class="article-subheading">${escapeHtml(lines[0])}</h2>`;
-      return `<p class="article-paragraph">${lines.map(escapeHtml).join('<br>')}</p>`;
-    }).join('');
-  }
-
   function renderItem(item) {
     const root = $('#item-content');
     if (!root) return;
@@ -166,7 +155,7 @@
     const url = mediaUrl(item.media_path);
     const media = url ? (/\.(mp4|webm)(\?|$)/i.test(url) ? `<video controls playsinline preload="metadata" src="${escapeHtml(url)}"></video>` : `<img src="${escapeHtml(url)}" alt="${escapeHtml(item.title)}">`) : '';
     const external = safeUrl(item.external_url || '');
-    root.innerHTML = `<p class="eyebrow">${kind} · ${formatDate(item.created_at)}</p><h1>${escapeHtml(item.title)}</h1><p class="item-summary">${escapeHtml(item.summary)}</p>${media ? `<div class="item-media">${media}</div>` : ''}<div class="item-body">${formatItemBody(item.body)}</div>${external ? `<p><a class="button button-secondary" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">زيارة رابط العمل</a></p>` : ''}`;
+    root.innerHTML = `<p class="eyebrow">${kind} · ${formatDate(item.created_at)}</p><h1>${escapeHtml(item.title)}</h1><p class="item-summary">${escapeHtml(item.summary)}</p>${media ? `<div class="item-media">${media}</div>` : ''}<div class="item-body">${escapeHtml(item.body)}</div>${external ? `<p><a class="button button-secondary" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">زيارة رابط العمل</a></p>` : ''}`;
     document.title = `${item.title} — ذا لونغ باس`;
     const shareDescription = String(item.summary || item.body || 'عمل إبداعي من ذا لونغ باس.').slice(0, 200);
     const shareUrl = new URL(location.href); shareUrl.searchParams.set('id', item.id);
