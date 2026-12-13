@@ -108,7 +108,9 @@ test('home hero has accessible floating tech encouragement bubbles with reduced-
   assert.match(home, /class="tech-bubbles" aria-hidden="true"/);
   for (const phrase of ['فكّر، جرّب، ابتكر', 'اكتب أول سطر', 'كل خطأ يعلّمك', 'حوّل الفكرة إلى كود']) assert.ok(home.includes(phrase), `Missing tech bubble phrase: ${phrase}`);
   assert.match(css, /\.tech-bubble\{[^}]*animation:tech-bubble-float/);
-  assert.match(css, /@keyframes tech-bubble-float/);
+  assert.ok(css.includes('@keyframes tech-bubble-float'));
+  assert.ok(css.includes('animation:tech-bubble-float 3.8s ease-in-out infinite'));
+  assert.ok(css.includes('50%{transform:translate3d(3px,-16px,32px)'));
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{[^}]*animation:none!important/);
 });
 
