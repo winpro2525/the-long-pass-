@@ -127,7 +127,7 @@
   function cardMarkup(item, commentsCount = 0) {
     const liked = likedItems.has(item.id);
     const kind = item.kind === 'work' ? 'عمل إبداعي' : 'فكرة وملاحظة';
-    return `<article class="content-card"><a class="cover" href="item.html?id=${encodeURIComponent(item.id)}" aria-label="افتح ${escapeHtml(item.title)}">${coverMarkup(item)}</a><div class="card-body"><span class="card-kind">${kind}</span><h3><a href="item.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></h3><p>${escapeHtml(item.summary || item.body)}</p><div class="card-meta"><span>${formatDate(item.created_at)} · ${commentsCount} تعليق</span><button class="like-button" type="button" data-like="${item.id}" aria-pressed="${liked}"><span aria-hidden="true">${liked ? '♥' : '♡'}</span><b data-like-count>${likeCounts.get(item.id) || 0}</b></button></div></div></article>`;
+    return `<article class="content-card" data-3d data-3d-strength="1"><a class="cover" href="item.html?id=${encodeURIComponent(item.id)}" aria-label="افتح ${escapeHtml(item.title)}">${coverMarkup(item)}</a><div class="card-body"><span class="card-kind">${kind}</span><h3><a href="item.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></h3><p>${escapeHtml(item.summary || item.body)}</p><div class="card-meta"><span>${formatDate(item.created_at)} · ${commentsCount} تعليق</span><button class="like-button" type="button" data-like="${item.id}" aria-pressed="${liked}"><span aria-hidden="true">${liked ? '♥' : '♡'}</span><b data-like-count>${likeCounts.get(item.id) || 0}</b></button></div></div></article>`;
   }
   function renderCards(node, list, counts, emptyMessage) {
     if (!node) return;
@@ -169,7 +169,7 @@
     if (error) { log('error', 'comments-load-failed', error.code); box.textContent = 'تعذّر تحميل التعليقات حالياً.'; return; }
     const count = $('#comments-count');
     if (count) count.textContent = new Intl.NumberFormat('ar-DZ').format(data.length);
-    box.innerHTML = data.length ? data.map(comment => `<article class="comment"><div class="comment-head"><strong>${escapeHtml(comment.author_name || 'زائر')}</strong><time datetime="${escapeHtml(comment.created_at)}">${formatDate(comment.created_at)}</time></div><p>${escapeHtml(comment.body)}</p></article>`).join('') : '<p class="empty-state">كن أول من يشارك انطباعه عن هذا العمل.</p>';
+    box.innerHTML = data.length ? data.map(comment => `<article class="comment" data-3d data-3d-strength="0.5"><div class="comment-head"><strong>${escapeHtml(comment.author_name || 'زائر')}</strong><time datetime="${escapeHtml(comment.created_at)}">${formatDate(comment.created_at)}</time></div><p>${escapeHtml(comment.body)}</p></article>`).join('') : '<p class="empty-state">كن أول من يشارك انطباعه عن هذا العمل.</p>';
   }
   async function submitComment(event, itemId) {
     event.preventDefault();
@@ -359,7 +359,7 @@
     const { data, error } = await db.from('creator_items').select('*').order('created_at', { ascending:false });
     if (error) { log('error', 'admin-items-load-failed', error.code); toast('تعذّر تحميل مكتبة المحتوى.', true); return; }
     items = data || [];
-    $('#admin-items').innerHTML = items.length ? items.map(item => `<div class="admin-row"><p><strong>${escapeHtml(item.title)}</strong><small>${item.kind === 'work' ? 'عمل إبداعي' : 'فكرة أو منشور'}<span class="status-pill ${item.is_published ? 'live' : ''}">${item.is_published ? 'منشور' : 'مسودة'}</span></small></p><div class="admin-actions"><button type="button" data-edit-item="${item.id}">تعديل</button><button type="button" class="danger" data-delete-item="${item.id}">حذف</button></div></div>`).join('') : '<p class="empty-state">أضف أول عمل أو منشور من النموذج أعلاه.</p>';
+    $('#admin-items').innerHTML = items.length ? items.map(item => `<div class="admin-row" data-3d data-3d-strength="0.45"><p><strong>${escapeHtml(item.title)}</strong><small>${item.kind === 'work' ? 'عمل إبداعي' : 'فكرة أو منشور'}<span class="status-pill ${item.is_published ? 'live' : ''}">${item.is_published ? 'منشور' : 'مسودة'}</span></small></p><div class="admin-actions"><button type="button" data-edit-item="${item.id}">تعديل</button><button type="button" class="danger" data-delete-item="${item.id}">حذف</button></div></div>`).join('') : '<p class="empty-state">أضف أول عمل أو منشور من النموذج أعلاه.</p>';
   }
   async function handleItemAction(event) {
     const edit = event.target.closest('[data-edit-item]');
@@ -380,13 +380,50 @@
     const { data, error } = await db.from('creator_comments').select('id,item_id,author_name,body,created_at').order('created_at', { ascending:false }).limit(100);
     if (error) { log('error', 'admin-comments-load-failed', error.code); toast('تعذّر تحميل التعليقات.', true); return; }
     const titles = new Map(items.map(item => [item.id, item.title]));
-    $('#admin-comments').innerHTML = data.length ? data.map(comment => `<div class="admin-row"><p class="admin-comment"><strong>${escapeHtml(comment.author_name || 'زائر')}</strong><small>${escapeHtml(titles.get(comment.item_id) || 'محتوى محذوف')} · ${formatDate(comment.created_at)}</small>${escapeHtml(comment.body)}</p><div class="admin-actions"><button class="danger" type="button" data-delete-comment="${comment.id}">حذف التعليق</button></div></div>`).join('') : '<p class="empty-state">لا توجد تعليقات حتى الآن.</p>';
+    $('#admin-comments').innerHTML = data.length ? data.map(comment => `<div class="admin-row" data-3d data-3d-strength="0.45"><p class="admin-comment"><strong>${escapeHtml(comment.author_name || 'زائر')}</strong><small>${escapeHtml(titles.get(comment.item_id) || 'محتوى محذوف')} · ${formatDate(comment.created_at)}</small>${escapeHtml(comment.body)}</p><div class="admin-actions"><button class="danger" type="button" data-delete-comment="${comment.id}">حذف التعليق</button></div></div>`).join('') : '<p class="empty-state">لا توجد تعليقات حتى الآن.</p>';
   }
   async function handleCommentAction(event) {
     const button = event.target.closest('[data-delete-comment]'); if (!button || !confirm('حذف هذا التعليق؟')) return;
     const { error } = await db.from('creator_comments').delete().eq('id', button.dataset.deleteComment);
     if (error) { log('error', 'admin-comment-delete-failed', error.code); toast('تعذّر حذف التعليق.', true); return; }
     toast('تم حذف التعليق.'); await loadAdminComments();
+  }
+
+  function bind3DInteractions() {
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches;
+    if (reducedMotion || !finePointer) return;
+
+    let activeSurface = null;
+    const resetSurface = () => {
+      if (!activeSurface) return;
+      activeSurface.classList.remove('is-3d-active');
+      activeSurface.style.removeProperty('--tilt-x');
+      activeSurface.style.removeProperty('--tilt-y');
+      activeSurface.style.removeProperty('--pointer-x');
+      activeSurface.style.removeProperty('--pointer-y');
+      activeSurface = null;
+    };
+
+    document.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
+      const surface = event.target?.closest?.('[data-3d]');
+      if (!surface) { resetSurface(); return; }
+      if (activeSurface !== surface) { resetSurface(); activeSurface = surface; }
+      const rect = surface.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      const strength = Math.max(0.1, Math.min(1, Number(surface.dataset['3dStrength']) || 1));
+      surface.style.setProperty('--tilt-x', `${((0.5 - y) * 10 * strength).toFixed(2)}deg`);
+      surface.style.setProperty('--tilt-y', `${((x - 0.5) * 10 * strength).toFixed(2)}deg`);
+      surface.style.setProperty('--pointer-x', `${(x * 100).toFixed(1)}%`);
+      surface.style.setProperty('--pointer-y', `${(y * 100).toFixed(1)}%`);
+      surface.classList.add('is-3d-active');
+    });
+    document.addEventListener('pointerout', event => {
+      if (activeSurface && (!event.relatedTarget || !activeSurface.contains(event.relatedTarget))) resetSurface();
+    });
   }
 
   function startTheme() {
@@ -406,6 +443,7 @@
     if (button) toggleLike(button);
   });
   startTheme();
+  bind3DInteractions();
   if (page === 'admin') adminStart();
   else if (db) loadPublic();
   else if (page !== 'privacy') toast('خدمة المحتوى غير متاحة حالياً.', true);
