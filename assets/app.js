@@ -167,7 +167,18 @@
     'code-responsive':['تنسيق متجاوب للشاشات','responsive'],
     'code-interaction':['تفاعل واضح وقابل للوصول','interaction'],
     'code-test':['اختبار الموقع قبل النشر','devices'],
-    'code-workflow':['تسلسل التصميم والتنفيذ','workflow']
+    'code-workflow':['تسلسل التصميم والتنفيذ','workflow'],
+    'news-overview':['أربع زوايا مهمة لمتابعة أخبار الذكاء الاصطناعي','workflow'],
+    'news-workspace-agent':['وكلاء ذكاء اصطناعي يعملون عبر تطبيقات العمل','components'],
+    'news-persistent-model':['المهام الممتدة تحتاج مراجعة وصلاحيات واضحة','interaction'],
+    'news-cryptography':['الانتقال إلى تشفير ما بعد الكم يحتاج تخطيطاً','contrast'],
+    'news-risk-assessment':['تقييم مخاطر الذكاء الاصطناعي والبحث الآلي','checklist']
+  });
+  const ARTICLE_SOURCES = Object.freeze({
+    'news-google-workspace':['مدونة Google Workspace — Gemini agent وminis','https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace'],
+    'news-openai-reuters':['Reuters — إطلاق GPT-6.3 Astra وتقييمات السلامة','https://www.reuters.com/business/openai-unveils-gpt-63-astra-it-seeks-keep-pace-with-anthropic-2026-12-11/'],
+    'news-crypto-joint-statement':['بيان مشترك من Anthropic وOpenAI حول التشفير','https://www.anthropic.com/news/joint-statement-cryptography'],
+    'news-anthropic-risk':['Anthropic — تحديث تقييم مخاطر AI R&D','https://www.anthropic.com/news/risk-report-updates']
   });
   const ARTICLE_DRAWINGS = Object.freeze({
     bridge:'<rect x="28" y="48" width="105" height="96" rx="12" fill="var(--surface-2)" stroke="var(--line)"/><rect x="42" y="62" width="77" height="12" rx="5" fill="var(--teal)"/><rect x="42" y="84" width="34" height="42" rx="5" fill="var(--accent)" opacity=".72"/><path d="M145 96h33m-10-10 10 10-10 10" fill="none" stroke="var(--teal)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M207 62h35M207 81h56M207 100h46M207 119h30" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>',
@@ -194,12 +205,18 @@
     return `<figure class="article-illustration"><svg class="article-illustration-svg" viewBox="0 0 320 190" aria-hidden="true" focusable="false"><rect x="8" y="8" width="304" height="174" rx="22" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>${drawing}</svg><figcaption>${escapeHtml(info[0])}</figcaption></figure>`;
   }
   function renderArticleCopy(text) {
+    const renderLine = line => {
+      const sourceRef = line.match(/^\[\[source:([a-z0-9-]+)\]\]$/i);
+      const source = sourceRef && ARTICLE_SOURCES[sourceRef[1].toLowerCase()];
+      if (source) return `<p class="article-source"><a href="${escapeHtml(source[1])}" target="_blank" rel="noopener noreferrer">المصدر: ${escapeHtml(source[0])} ↗</a></p>`;
+      return `<p>${escapeHtml(line)}</p>`;
+    };
     return text.trim().split(/\n\s*\n/).map(block => {
       const lines = block.trim().split('\n').filter(Boolean);
       if (!lines.length) return '';
       const heading = lines[0].match(/^[٠-٩]+\.\s*(.+)$/u);
-      if (heading) return `<h2>${escapeHtml(heading[1])}</h2>${lines.slice(1).map(line => `<p>${escapeHtml(line)}</p>`).join('')}`;
-      return lines.map(line => `<p>${escapeHtml(line)}</p>`).join('');
+      if (heading) return `<h2>${escapeHtml(heading[1])}</h2>${lines.slice(1).map(renderLine).join('')}`;
+      return lines.map(renderLine).join('');
     }).join('');
   }
   function renderArticleBody(body) {

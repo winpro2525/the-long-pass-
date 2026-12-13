@@ -110,6 +110,13 @@ test('published guide sections render their own accessible explanatory illustrat
   assert.match(js, /function renderArticleIllustration\(key\)/);
   assert.match(js, /<figure class="article-illustration"><svg/);
   assert.match(js, /escapeHtml\(info\[0\]\)/);
+  for (const key of ['news-overview','news-workspace-agent','news-persistent-model','news-cryptography','news-risk-assessment']) assert.ok(js.includes(`'${key}':[`), `Missing news illustration mapping for ${key}`);
+  for (const source of ['news-google-workspace','news-openai-reuters','news-crypto-joint-statement','news-anthropic-risk']) assert.ok(js.includes(`'${source}':[`), `Missing source link mapping for ${source}`);
+  assert.match(js, /function renderArticleBody\(body\)/);
+  assert.match(js, /function renderArticleIllustration\(key\)/);
+  assert.match(js, /function renderArticleCopy\(text\)/);
+  assert.match(js, /const sourceRef = line\.match/);
+  assert.match(js, /class="article-source"/);
   assert.match(js, /renderArticleBody\(item\.body\)/);
   assert.match(css, /\.article-illustrated-section\{[^}]*grid-template-columns/);
   assert.match(css, /@media\(max-width:680px\)\{\.article-illustrated-section\{grid-template-columns:1fr/);
