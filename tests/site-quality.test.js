@@ -103,6 +103,15 @@ test('the visible site brand is consistently LUNA without touching stored profil
   assert.match(js, /display_name:'LUNA'/);
 });
 
+test('home hero has accessible floating tech encouragement bubbles with reduced-motion support', () => {
+  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(home, /class="tech-bubbles" aria-hidden="true"/);
+  for (const phrase of ['فكّر، جرّب، ابتكر', 'اكتب أول سطر', 'كل خطأ يعلّمك', 'حوّل الفكرة إلى كود']) assert.ok(home.includes(phrase), `Missing tech bubble phrase: ${phrase}`);
+  assert.match(css, /\.tech-bubble\{[^}]*animation:tech-bubble-float/);
+  assert.match(css, /@keyframes tech-bubble-float/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{[^}]*animation:none!important/);
+});
+
 test('the owner editor explains the profile details and sections of a case study', () => {
   const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   for (const section of ['تخصصك', 'طريقة عملك', 'المشكلة', 'دوري', 'العملية', 'الأدوات', 'النتيجة']) assert.ok(html.includes(section), `Missing owner guidance: ${section}`);
