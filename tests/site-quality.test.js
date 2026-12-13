@@ -119,6 +119,13 @@ test('admin dashboard has dedicated small-screen layout rules', () => {
   assert.ok(css.includes('@media(max-width:560px){\n  body[data-page="admin"] .admin-main'));
 });
 
+test('admin canvas uses its own wider width and readable form scale', () => {
+  assert.match(css, /body\[data-page="admin"\] \.admin-main\{[^}]*width:min\(1380px,calc\(100% - 48px\)\)/);
+  assert.match(css, /body\[data-page="admin"\] \.stack-form label\{[^}]*font-size:\.9rem/);
+  assert.match(css, /body\[data-page="admin"\] \.stack-form input,body\[data-page="admin"\] \.stack-form textarea,body\[data-page="admin"\] \.stack-form select\{[^}]*font-size:\.95rem/);
+  assert.ok(css.includes('@media(max-width:1020px)'));
+});
+
 test('dynamic share URLs preserve the item ID understood by the existing route', () => {
   assert.match(js, /shareUrl\.searchParams\.set\('id', item\.id\)/);
 });
