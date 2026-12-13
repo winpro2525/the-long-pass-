@@ -101,6 +101,21 @@ test('the visual hero and empty-work states keep a clear route to projects and p
   assert.match(js, /لا توجد أعمال منشورة حالياً\. يمكنك التعرّف على صاحب الموقع من صفحة النبذة\./);
 });
 
+test('admin dashboard sections have an accessible in-page navigation without changing auth hooks', () => {
+  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  for (const id of ['admin-login', 'admin-panel', 'login-form', 'profile-form', 'item-form', 'admin-items', 'admin-comments']) assert.match(html, new RegExp(`id="${id}"`), `Missing admin hook: ${id}`);
+  for (const id of ['profile-settings', 'content-editor', 'content-library', 'visitor-comments']) {
+    assert.match(html, new RegExp(`id="${id}"`), `Missing dashboard section: ${id}`);
+    assert.match(html, new RegExp(`href="#${id}"`), `Missing dashboard navigation link: ${id}`);
+  }
+});
+
+test('admin dashboard has dedicated small-screen layout rules', () => {
+  assert.ok(css.includes('body[data-page="admin"]'));
+  assert.ok(css.includes('@media(max-width:820px){\n  body[data-page="admin"] .admin-header'));
+  assert.ok(css.includes('@media(max-width:560px){\n  body[data-page="admin"] .admin-main'));
+});
+
 test('dynamic share URLs preserve the item ID understood by the existing route', () => {
   assert.match(js, /shareUrl\.searchParams\.set\('id', item\.id\)/);
 });

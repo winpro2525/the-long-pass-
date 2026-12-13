@@ -8,20 +8,84 @@
 </head>
 <body data-page="admin">
   <a class="skip-link" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
-  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">ل</span><span><b>ذا لونغ باس</b><small>إدارة المحتوى</small></span></a><nav aria-label="التنقل الرئيسي"><a href="index.html">عرض الموقع</a><a href="works.html">الأعمال</a><a href="notes.html">الأفكار</a></nav><button id="logout-button" class="button button-secondary hidden" type="button">تسجيل الخروج</button></header>
+  <header class="site-header admin-header">
+    <a class="brand" href="index.html"><span class="brand-mark">ل</span><span><b>ذا لونغ باس</b><small>لوحة المالك</small></span></a>
+    <span class="admin-header-label"><i aria-hidden="true"></i> مساحة خاصة</span>
+    <nav aria-label="روابط الموقع"><a href="index.html">عرض الموقع</a><a href="works.html">الأعمال</a><a href="notes.html">الأفكار</a></nav>
+    <button id="logout-button" class="button button-secondary hidden" type="button">تسجيل الخروج</button>
+  </header>
   <main id="main-content" class="wrap page-main admin-main">
-    <section id="admin-login" class="admin-login"><p class="eyebrow">مساحة المالك</p><h1>إدارة الموقع</h1><p class="muted">هذا الدخول مخصص لصاحب الموقع فقط.</p><form id="login-form" class="stack-form"><label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required></label><label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label><button class="button button-primary" type="submit">دخول آمن</button></form><p id="login-error" class="error-message" role="alert"></p></section>
-    <section id="admin-panel" class="hidden">
-      <div class="section-head"><div><p class="eyebrow">لوحة المالك</p><h1>إدارة المحتوى</h1></div></div>
-      <div class="admin-columns">
-        <section class="admin-card" data-3d data-3d-strength="0.6"><h2>الملف التعريفي</h2><form id="profile-form" class="stack-form"><label>الاسم الظاهر<input name="display_name" maxlength="80" required></label><label>العنوان المختصر<input name="tagline" maxlength="140" placeholder="اذكر تخصصك أو نوع الخدمات التي تقدمها" required></label><label>نبذة<textarea name="bio" rows="5" maxlength="2000" placeholder="عرّف الزائر بخبرتك وطريقة عملك وما يميز مشاريعك."></textarea></label><label>البريد الظاهر للزوار<input name="contact_email" type="email"></label><label>رابط صورة الملف<input name="avatar_path" type="url" dir="ltr"></label><label>روابطك الاجتماعية<textarea name="social_links" rows="4" dir="ltr" aria-describedby="social-help"></textarea><small id="social-help" class="muted">اكتب اسماً ورابطاً في كل سطر، وافصل بينهما بعلامة |. يظهر زر المراسلة للزوار عند إضافة بريدك.</small></label><button class="button button-secondary" type="submit">حفظ الملف</button></form></section>
-        <section class="admin-card" data-3d data-3d-strength="0.6"><h2 id="editor-title">إضافة عمل أو منشور</h2><form id="item-form" class="stack-form"><input name="id" type="hidden"><label>النوع<select name="kind"><option value="work">عمل إبداعي</option><option value="note">منشور أو فكرة</option></select></label><label>العنوان<input name="title" maxlength="140" required></label><label>الرابط المختصر<input name="slug" maxlength="140" dir="ltr" required></label><label>نبذة قصيرة<input name="summary" maxlength="280"></label><label>التفاصيل<textarea name="body" rows="8" maxlength="12000" aria-describedby="case-study-help" placeholder="المشكلة: &#10;دوري: &#10;العملية: &#10;الأدوات: &#10;النتيجة:"></textarea><small id="case-study-help" class="muted">لدراسة حالة واضحة، اذكر المشكلة، ودورك، وخطواتك، والأدوات، والنتيجة أو الأثر الموثق.</small></label><label>صورة أو فيديو<input name="media" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"></label><label>رابط خارجي اختياري<input name="external_url" type="url" dir="ltr"></label><label class="check-label"><input name="is_featured" type="checkbox"> عمل مميز</label><label class="check-label"><input name="is_published" type="checkbox"> منشور للزوار</label><div class="button-row"><button class="button button-primary" type="submit">حفظ المحتوى</button><button id="reset-item" class="button button-secondary" type="button">تفريغ النموذج</button></div></form></section>
+    <section id="admin-login" class="admin-login">
+      <div class="admin-login-copy">
+        <p class="admin-kicker">THE LONG PASS <span>·</span> مساحة المالك</p>
+        <h1>مكتبك الإبداعي،<br>مرتب من هنا.</h1>
+        <p>حدّث هويتك، أضف مشروعاً، وتابع ما يكتبه الزوار—كل ذلك في مكان واحد.</p>
+        <div class="admin-login-foot"><span class="admin-login-mark" aria-hidden="true">ل</span><span>دخول خاص بصاحب الموقع</span></div>
       </div>
-      <section class="admin-card admin-list-section" data-3d data-3d-strength="0.6"><div class="section-head"><div><p class="eyebrow">المكتبة</p><h2>الأعمال والمنشورات</h2></div></div><div id="admin-items" class="admin-list"></div></section>
-      <section class="admin-card admin-list-section" data-3d data-3d-strength="0.6"><div class="section-head"><div><p class="eyebrow">تفاعل الزوار</p><h2>التعليقات</h2></div></div><div id="admin-comments" class="admin-list"></div></section>
+      <div class="admin-login-form-panel">
+        <div class="admin-card-heading"><span class="admin-step">01</span><div><p class="eyebrow">مرحباً بعودتك</p><h2>تسجيل الدخول</h2></div></div>
+        <p class="muted admin-login-note">استخدم حساب المالك للوصول إلى لوحة الإدارة.</p>
+        <form id="login-form" class="stack-form">
+          <label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required></label>
+          <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button button-primary" type="submit">دخول آمن <span aria-hidden="true">←</span></button>
+        </form>
+        <p id="login-error" class="error-message" role="alert"></p>
+      </div>
+    </section>
+    <section id="admin-panel" class="hidden">
+      <div class="admin-panel-heading">
+        <div><p class="admin-kicker">THE LONG PASS <span>·</span> مساحة المالك</p><h1>إدارة المحتوى</h1><p class="muted">مساحة عملك اليومية؛ الملف، المشاريع، وما يتركه الزوار من تعليقات.</p></div>
+        <div class="admin-panel-note"><span class="admin-panel-note-mark" aria-hidden="true">ل</span><span><b>لوحة المالك</b><small>المحتوى يبقى بيدك</small></span></div>
+      </div>
+      <nav class="admin-dashboard-nav" aria-label="أقسام لوحة الإدارة">
+        <a href="#profile-settings">الملف التعريفي</a><a href="#content-editor">إضافة محتوى</a><a href="#content-library">المكتبة</a><a href="#visitor-comments">تعليقات الزوار</a>
+      </nav>
+      <div class="admin-columns">
+        <section id="profile-settings" class="admin-card" data-3d data-3d-strength="0.35">
+          <div class="admin-card-heading"><span class="admin-step">01</span><div><p class="eyebrow">هويتك على الموقع</p><h2>الملف التعريفي</h2></div></div>
+          <form id="profile-form" class="stack-form">
+            <label>الاسم الظاهر<input name="display_name" maxlength="80" required></label>
+            <label>العنوان المختصر<input name="tagline" maxlength="140" placeholder="اذكر تخصصك أو نوع الخدمات التي تقدمها" required></label>
+            <label>نبذة<textarea name="bio" rows="5" maxlength="2000" placeholder="عرّف الزائر بخبرتك وطريقة عملك وما يميز مشاريعك."></textarea></label>
+            <label>البريد الظاهر للزوار<input name="contact_email" type="email"></label>
+            <label>رابط صورة الملف<input name="avatar_path" type="url" dir="ltr"></label>
+            <label>روابطك الاجتماعية<textarea name="social_links" rows="4" dir="ltr" aria-describedby="social-help"></textarea><small id="social-help" class="muted">اكتب اسماً ورابطاً في كل سطر، وافصل بينهما بعلامة |. يظهر زر المراسلة للزوار عند إضافة بريدك.</small></label>
+            <button class="button button-secondary" type="submit">حفظ الملف</button>
+          </form>
+        </section>
+        <section id="content-editor" class="admin-card" data-3d data-3d-strength="0.35">
+          <div class="admin-card-heading"><span class="admin-step">02</span><div><p class="eyebrow">من الفكرة إلى النشر</p><h2 id="editor-title">إضافة عمل أو منشور</h2></div></div>
+          <form id="item-form" class="stack-form">
+            <input name="id" type="hidden">
+            <label>النوع<select name="kind"><option value="work">عمل إبداعي</option><option value="note">منشور أو فكرة</option></select></label>
+            <label>العنوان<input name="title" maxlength="140" required></label>
+            <label>الرابط المختصر<input name="slug" maxlength="140" dir="ltr" required></label>
+            <label>نبذة قصيرة<input name="summary" maxlength="280"></label>
+            <label>التفاصيل<textarea name="body" rows="8" maxlength="12000" aria-describedby="case-study-help" placeholder="المشكلة: &#10;دوري: &#10;العملية: &#10;الأدوات: &#10;النتيجة:"></textarea><small id="case-study-help" class="muted">لدراسة حالة واضحة، اذكر المشكلة، ودورك، وخطواتك، والأدوات، والنتيجة أو الأثر الموثق.</small></label>
+            <label>صورة أو فيديو<input name="media" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm"></label>
+            <label>رابط خارجي اختياري<input name="external_url" type="url" dir="ltr"></label>
+            <label class="check-label"><input name="is_featured" type="checkbox"> عمل مميز</label>
+            <label class="check-label"><input name="is_published" type="checkbox"> منشور للزوار</label>
+            <div class="button-row"><button class="button button-primary" type="submit">حفظ المحتوى</button><button id="reset-item" class="button button-secondary" type="button">تفريغ النموذج</button></div>
+          </form>
+        </section>
+      </div>
+      <div class="admin-list-grid">
+        <section id="content-library" class="admin-card admin-list-section" data-3d data-3d-strength="0.3">
+          <div class="admin-card-heading"><span class="admin-step">03</span><div><p class="eyebrow">ما نشرته وما ينتظر</p><h2>الأعمال والمنشورات</h2></div></div>
+          <div id="admin-items" class="admin-list"></div>
+        </section>
+        <section id="visitor-comments" class="admin-card admin-list-section" data-3d data-3d-strength="0.3">
+          <div class="admin-card-heading"><span class="admin-step">04</span><div><p class="eyebrow">صوت المجتمع</p><h2>تعليقات الزوار</h2></div></div>
+          <div id="admin-comments" class="admin-list"></div>
+        </section>
+      </div>
     </section>
   </main>
-  <footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">ل</span><span><b>ذا لونغ باس</b><small>أعمال وأفكار إبداعية</small></span></a><span>لوحة خاصة بصاحب الموقع</span><a href="privacy.html">الخصوصية</a><a href="index.html">العودة للموقع</a></footer><div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script defer src="assets/app.js"></script>
+  <footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">ل</span><span><b>ذا لونغ باس</b><small>أعمال وأفكار إبداعية</small></span></a><span>لوحة خاصة بصاحب الموقع</span><a href="privacy.html">الخصوصية</a><a href="index.html">العودة للموقع</a></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script defer src="assets/app.js"></script>
 </body>
 </html>
