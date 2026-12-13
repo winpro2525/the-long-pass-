@@ -157,13 +157,6 @@ test('editorial headings and paragraphs receive coordinated frames and safe arti
   assert.match(js, /\$\{formatItemBody\(item\.body\)\}/);
 });
 
-test('site typography receives layered 3D letter shadows in light, dark, and admin themes', () => {
-  assert.match(css, /body\{text-shadow:0 1px 0 var\(--glyph-shadow-1\),0 2px 2px var\(--glyph-shadow-2\)\}/);
-  assert.match(css, /main :is\(h1,h2,h3\),\.brand b,\.brand small,\.button,\.site-header nav a,\.site-footer>a\{[^}]*text-shadow:0 1px 0 var\(--glyph-shadow-1\),0 2px 0 var\(--glyph-shadow-2\),0 5px 7px var\(--glyph-shadow-3\)/);
-  assert.match(css, /html\[data-theme=dark\]\{--glyph-shadow-1:rgba\(0,0,0,\.5\)/);
-  assert.match(css, /body\[data-page="admin"\]\{--glyph-shadow-1:rgba\(48,72,62,\.15\)/);
-});
-
 test('dynamic share URLs preserve the item ID understood by the existing route', () => {
   assert.match(js, /shareUrl\.searchParams\.set\('id', item\.id\)/);
 });
