@@ -1,0 +1,164 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const css = fs.readFileSync(path.join(root, 'assets/app.css'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
+const pages = ['index.html', 'works.html', 'notes.html', 'about.html', 'item.html', 'admin.html', 'privacy.html'];
+
+function lastRule(selector) {
+  const start = css.lastIndexOf(`${selector}{`);
+  assert.notEqual(start, -1, `Missing CSS rule: ${selector}`);
+  return css.slice(start + selector.length + 1, css.indexOf('}', start));
+}
+
+function property(rule, name) {
+  const match = rule.match(new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`));
+  assert.ok(match, `Missing ${name} in CSS rule`);
+  return match[1].trim();
+}
+
+function color(value) {
+  const match = value.match(/^#([\da-f]{3}|[\da-f]{6})$/i);
+  assert.ok(match, `Expected hex color, received ${value}`);
+  const hex = match[1].length === 3 ? [...match[1]].map(char => char + char).join('') : match[1];
+  return [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255).map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+}
+
+function resolveColor(value, theme) {
+  return value.startsWith('var(') ? property(theme, value.slice(4, -1)) : value;
+}
+
+function contrast(foreground, background) {
+  const luminance = value => {
+    const [red, green, blue] = color(value);
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const [lighter, darker] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test('light-theme text tokens meet WCAG AA on every light surface', () => {
+  const light = lastRule(':root');
+  const backgrounds = ['--bg', '--surface', '--surface-2'].map(name => property(light, name));
+  for (const token of ['--muted', '--teal', '--accent']) {
+    const foreground = property(light, token);
+    for (const background of backgrounds) {
+      assert.ok(contrast(foreground, background) >= 4.5, `${token} on ${background}: ${contrast(foreground, background).toFixed(2)}:1`);
+    }
+  }
+});
+
+test('dark-theme text tokens meet WCAG AA on every dark surface', () => {
+  const dark = lastRule('[data-theme="dark"]');
+  const backgrounds = ['--bg', '--surface', '--surface-2'].map(name => property(dark, name));
+  for (const token of ['--muted', '--teal', '--accent']) {
+    const foreground = property(dark, token);
+    for (const background of backgrounds) {
+      assert.ok(contrast(foreground, background) >= 4.5, `${token} on ${background}: ${contrast(foreground, background).toFixed(2)}:1`);
+    }
+  }
+});
+
+test('primary-button text remains readable in both themes', () => {
+  const light = lastRule(':root');
+  const dark = lastRule('[data-theme="dark"]');
+  const button = lastRule('.button-primary');
+  const darkButton = lastRule('[data-theme="dark"] .button-primary');
+  assert.ok(contrast(resolveColor(property(button, 'color'), light), property(light, '--accent')) >= 4.5);
+  assert.ok(contrast(resolveColor(property(darkButton, 'color'), dark), property(dark, '--accent')) >= 4.5);
+});
+
+test('all application pages provide a skip link and an in-page main landmark', () => {
+  for (const file of pages) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(html, /class="skip-link"[^>]*href="#main-content"|href="#main-content"[^>]*class="skip-link"/, `${file} has no skip link`);
+    assert.match(html, /<main\b[^>]*id="main-content"/, `${file} has no skip-link target`);
+  }
+});
+
+test('shareable pages include Open Graph and Twitter preview metadata', () => {
+  for (const file of ['index.html', 'works.html', 'notes.html', 'about.html', 'item.html']) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const propertyName of ['og:title', 'og:description', 'og:url', 'og:image', 'twitter:card']) {
+      assert.match(html, new RegExp(`(?:property|name)="${propertyName}"`), `${file} is missing ${propertyName}`);
+    }
+  }
+});
+
+test('the owner editor explains the profile details and sections of a case study', () => {
+  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  for (const section of ['تخصصك', 'طريقة عملك', 'المشكلة', 'دوري', 'العملية', 'الأدوات', 'النتيجة']) assert.ok(html.includes(section), `Missing owner guidance: ${section}`);
+});
+
+test('the visual hero and empty-work states keep a clear route to projects and profile', () => {
+  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(home, /class="hero-art" href="works\.html"/);
+  assert.match(home, /نبذة وتواصل/);
+  assert.match(js, /لا توجد أعمال منشورة حالياً\. يمكنك التعرّف على صاحب الموقع من صفحة النبذة\./);
+});
+
+test('dynamic share URLs preserve the item ID understood by the existing route', () => {
+  assert.match(js, /shareUrl\.searchParams\.set\('id', item\.id\)/);
+});
+
+test('3D pointer updates are coalesced and reduced motion still disables them', () => {
+  function boot(reducedMotion = false) {
+    const listeners = {};
+    const frames = new Map();
+    const styles = new Map();
+    const classes = new Set();
+    let frameId = 0;
+    let rectReads = 0;
+    const surface = {
+      dataset: { '3dStrength':'0.5' },
+      style: {
+        setProperty: (name, value) => styles.set(name, value),
+        removeProperty: name => styles.delete(name)
+      },
+      classList: { add: name => classes.add(name), remove: name => classes.delete(name) },
+      contains: () => false,
+      getBoundingClientRect: () => { rectReads++; return { left:0, top:0, width:100, height:100 }; }
+    };
+    const sandbox = {
+      document: {
+        body: { dataset:{ page:'privacy' } },
+        documentElement: { dataset:{} },
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        addEventListener: (name, listener) => { listeners[name] = listener; }
+      },
+      window: { matchMedia: query => ({ matches: query.includes('pointer: fine') || (reducedMotion && query.includes('reduce')) }) },
+      navigator: {},
+      localStorage: { getItem: () => '' },
+      location: { hostname:'test' },
+      requestAnimationFrame: callback => { const id = ++frameId; frames.set(id, callback); return id; },
+      cancelAnimationFrame: id => frames.delete(id),
+      queueMicrotask: callback => callback(),
+      console: { info(){}, warn(){}, error(){} }
+    };
+    vm.runInNewContext(js, sandbox);
+    return { listeners, frames, styles, classes, surface, getRectReads:() => rectReads };
+  }
+
+  const app = boot();
+  for (const [clientX, clientY] of [[10, 10], [30, 40], [80, 20]]) {
+    app.listeners.pointermove({ pointerType:'mouse', target:{ closest:() => app.surface }, clientX, clientY });
+  }
+  assert.equal(app.frames.size, 1);
+  const [frame] = app.frames.values();
+  app.frames.clear();
+  frame();
+  assert.equal(app.getRectReads(), 1);
+  assert.equal(app.styles.get('--tilt-x'), '1.50deg');
+  assert.equal(app.styles.get('--tilt-y'), '1.50deg');
+  app.listeners.pointerout({ relatedTarget:null });
+  assert.equal(app.classes.has('is-3d-active'), false);
+  assert.equal(app.styles.has('--tilt-x'), false);
+
+  const reduced = boot(true);
+  assert.equal(reduced.listeners.pointermove, undefined);
+});

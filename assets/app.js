@@ -100,6 +100,13 @@
       if (profile.contact_email && safeUrl(`mailto:${profile.contact_email}`, true)) entries.unshift(['البريد الإلكتروني', `mailto:${profile.contact_email}`]);
       links.innerHTML = entries.map(([label, url]) => `<a href="${escapeHtml(safeUrl(url, true))}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`).join('');
     }
+    const contactUrl = profile.contact_email ? safeUrl(`mailto:${profile.contact_email}`, true) : '';
+    log('debug', 'profile-contact-cta-updated', contactUrl ? 'available' : 'unavailable');
+    $$('[data-contact-email]').forEach(link => {
+      link.classList.toggle('hidden', !contactUrl);
+      if (contactUrl) link.href = contactUrl;
+      else link.removeAttribute('href');
+    });
   }
 
   async function loadItems() {
@@ -129,16 +136,16 @@
     const kind = item.kind === 'work' ? 'عمل إبداعي' : 'فكرة وملاحظة';
     return `<article class="content-card" data-3d data-3d-strength="1"><a class="cover" href="item.html?id=${encodeURIComponent(item.id)}" aria-label="افتح ${escapeHtml(item.title)}">${coverMarkup(item)}</a><div class="card-body"><span class="card-kind">${kind}</span><h3><a href="item.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></h3><p>${escapeHtml(item.summary || item.body)}</p><div class="card-meta"><span>${formatDate(item.created_at)} · ${commentsCount} تعليق</span><button class="like-button" type="button" data-like="${item.id}" aria-pressed="${liked}"><span aria-hidden="true">${liked ? '♥' : '♡'}</span><b data-like-count>${likeCounts.get(item.id) || 0}</b></button></div></div></article>`;
   }
-  function renderCards(node, list, counts, emptyMessage) {
+  function renderCards(node, list, counts, emptyMessage, emptyLink = null) {
     if (!node) return;
-    node.innerHTML = list.length ? list.map(item => cardMarkup(item, counts.get(item.id) || 0)).join('') : `<p class="empty-state">${escapeHtml(emptyMessage)}</p>`;
+    node.innerHTML = list.length ? list.map(item => cardMarkup(item, counts.get(item.id) || 0)).join('') : `<div class="empty-state"><p>${escapeHtml(emptyMessage)}</p>${emptyLink ? `<a class="text-link" href="${escapeHtml(emptyLink.href)}">${escapeHtml(emptyLink.label)}</a>` : ''}</div>`;
   }
   function renderPageItems(counts) {
     const works = items.filter(item => item.kind === 'work');
     const featured = works.filter(item => item.is_featured);
-    renderCards($('#featured-grid'), (featured.length ? featured : works).slice(0, 3), counts, 'لا توجد أعمال منشورة حالياً.');
+    renderCards($('#featured-grid'), (featured.length ? featured : works).slice(0, 3), counts, 'لا توجد أعمال منشورة حالياً. يمكنك التعرّف على صاحب الموقع من صفحة النبذة.', { href:'about.html', label:'نبذة وتواصل' });
     renderCards($('#latest-grid'), items.filter(item => item.kind === 'note').slice(0, 3), counts, 'ستظهر هنا الأفكار والمنشورات الجديدة.');
-    renderCards($('#works-grid'), items.filter(item => item.kind === 'work'), counts, 'لا توجد أعمال منشورة حالياً.');
+    renderCards($('#works-grid'), items.filter(item => item.kind === 'work'), counts, 'لا توجد أعمال منشورة حالياً. يمكنك التعرّف على صاحب الموقع من صفحة النبذة.', { href:'about.html', label:'نبذة وتواصل' });
     renderCards($('#notes-grid'), items.filter(item => item.kind === 'note'), counts, 'لا توجد منشورات حالياً.');
   }
   function renderItem(item) {
@@ -150,6 +157,15 @@
     const external = safeUrl(item.external_url || '');
     root.innerHTML = `<p class="eyebrow">${kind} · ${formatDate(item.created_at)}</p><h1>${escapeHtml(item.title)}</h1><p class="item-summary">${escapeHtml(item.summary)}</p>${media ? `<div class="item-media">${media}</div>` : ''}<div class="item-body">${escapeHtml(item.body)}</div>${external ? `<p><a class="button button-secondary" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">زيارة رابط العمل</a></p>` : ''}`;
     document.title = `${item.title} — ذا لونغ باس`;
+    const shareDescription = String(item.summary || item.body || 'عمل إبداعي من ذا لونغ باس.').slice(0, 200);
+    const shareUrl = new URL(location.href); shareUrl.searchParams.set('id', item.id);
+    const shareImage = url && /\.(avif|jpe?g|png|webp)(\?|$)/i.test(url) ? url : new URL('icons/icon-512.png', location.href).href;
+    const setMeta = (selector, value) => { const node = $(selector); if (node) node.content = value; };
+    setMeta('meta[name="description"]', shareDescription);
+    setMeta('meta[property="og:title"]', document.title);
+    setMeta('meta[property="og:description"]', shareDescription);
+    setMeta('meta[property="og:url"]', shareUrl.href);
+    setMeta('meta[property="og:image"]', shareImage);
     const like = $('[data-like]');
     if (like) setLikeButton(like, item.id, likeCounts.get(item.id) || 0);
   }
@@ -395,7 +411,11 @@
     if (reducedMotion || !finePointer) return;
 
     let activeSurface = null;
+    let pendingPointer = null;
+    let pointerFrame = 0;
     const resetSurface = () => {
+      if (pointerFrame) { cancelAnimationFrame(pointerFrame); pointerFrame = 0; }
+      pendingPointer = null;
       if (!activeSurface) return;
       activeSurface.classList.remove('is-3d-active');
       activeSurface.style.removeProperty('--tilt-x');
@@ -404,22 +424,33 @@
       activeSurface.style.removeProperty('--pointer-y');
       activeSurface = null;
     };
-
-    document.addEventListener('pointermove', event => {
-      if (event.pointerType === 'touch') return;
-      const surface = event.target?.closest?.('[data-3d]');
-      if (!surface) { resetSurface(); return; }
+    const updateSurface = ({ surface, clientX, clientY }) => {
       if (activeSurface !== surface) { resetSurface(); activeSurface = surface; }
       const rect = surface.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-      const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
       const strength = Math.max(0.1, Math.min(1, Number(surface.dataset['3dStrength']) || 1));
       surface.style.setProperty('--tilt-x', `${((0.5 - y) * 10 * strength).toFixed(2)}deg`);
       surface.style.setProperty('--tilt-y', `${((x - 0.5) * 10 * strength).toFixed(2)}deg`);
       surface.style.setProperty('--pointer-x', `${(x * 100).toFixed(1)}%`);
       surface.style.setProperty('--pointer-y', `${(y * 100).toFixed(1)}%`);
       surface.classList.add('is-3d-active');
+    };
+
+    log('info', '3d-pointer-updates-frame-coalesced');
+    document.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
+      const surface = event.target?.closest?.('[data-3d]');
+      if (!surface) { resetSurface(); return; }
+      pendingPointer = { surface, clientX:event.clientX, clientY:event.clientY };
+      if (pointerFrame) return;
+      pointerFrame = requestAnimationFrame(() => {
+        pointerFrame = 0;
+        const point = pendingPointer;
+        pendingPointer = null;
+        if (point) updateSurface(point);
+      });
     });
     document.addEventListener('pointerout', event => {
       if (activeSurface && (!event.relatedTarget || !activeSurface.contains(event.relatedTarget))) resetSurface();
