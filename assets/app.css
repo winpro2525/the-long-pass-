@@ -159,3 +159,11 @@ main .card-body>p:not(.eyebrow):not(.admin-kicker):not(.empty-state):not(.error-
 .article-list li+li{margin-top:5px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){main :is(h1,h2,h3):hover{transform:perspective(700px) translateY(-2px) rotateX(2deg) translateZ(4px);border-color:color-mix(in srgb,var(--type-accent) 52%,var(--type-line));box-shadow:0 5px 0 var(--type-shadow),0 12px 22px rgba(25,35,65,.08)}main p:not(.eyebrow):not(.admin-kicker):not(.empty-state):not(.error-message):hover{transform:perspective(900px) translateY(-1px) rotateX(.5deg);border-color:color-mix(in srgb,var(--type-accent) 38%,var(--type-line));box-shadow:0 4px 0 var(--type-shadow),0 10px 19px rgba(25,35,65,.06)}}
 @media(max-width:560px){main :is(h1,h2,h3){padding:.16em .56em .22em .72em;border-radius:8px}main p:not(.eyebrow):not(.admin-kicker):not(.empty-state):not(.error-message){padding:.64em .78em;border-radius:8px}.article-list{padding-inline:32px 12px}}
+
+/* Subtle typographic extrusion gives every text surface a consistent 3D letterform. */
+html{--glyph-shadow-1:rgba(26,34,54,.16);--glyph-shadow-2:rgba(26,34,54,.1);--glyph-shadow-3:rgba(26,34,54,.07)}
+html[data-theme=dark]{--glyph-shadow-1:rgba(0,0,0,.5);--glyph-shadow-2:rgba(0,0,0,.32);--glyph-shadow-3:rgba(0,0,0,.2)}
+body[data-page="admin"]{--glyph-shadow-1:rgba(48,72,62,.15);--glyph-shadow-2:rgba(48,72,62,.09);--glyph-shadow-3:rgba(48,72,62,.06)}
+body{text-shadow:0 1px 0 var(--glyph-shadow-1),0 2px 2px var(--glyph-shadow-2)}
+main :is(h1,h2,h3),.brand b,.brand small,.button,.site-header nav a,.site-footer>a{ text-shadow:0 1px 0 var(--glyph-shadow-1),0 2px 0 var(--glyph-shadow-2),0 5px 7px var(--glyph-shadow-3)}
+main p:not(.eyebrow):not(.admin-kicker):not(.empty-state):not(.error-message){text-shadow:0 1px 0 var(--glyph-shadow-1),0 2px 2px var(--glyph-shadow-2)}
