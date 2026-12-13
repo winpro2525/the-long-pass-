@@ -112,6 +112,7 @@ test('home hero has accessible floating tech encouragement bubbles with reduced-
   assert.ok(css.includes('animation:tech-bubble-float 3.8s ease-in-out infinite'));
   assert.ok(css.includes('50%{transform:translate3d(3px,-16px,32px)'));
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{[^}]*animation:none!important/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.tech-bubble\{animation:tech-bubble-float-gentle 6s ease-in-out infinite!important\}/);
 });
 
 test('the owner editor explains the profile details and sections of a case study', () => {
