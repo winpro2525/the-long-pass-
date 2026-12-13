@@ -108,6 +108,9 @@ test('admin dashboard sections have an accessible in-page navigation without cha
     assert.match(html, new RegExp(`id="${id}"`), `Missing dashboard section: ${id}`);
     assert.match(html, new RegExp(`href="#${id}"`), `Missing dashboard navigation link: ${id}`);
   }
+  assert.match(html, /class="active" href="#admin-panel" aria-current="page">عام/);
+  assert.ok(html.indexOf('id="content-editor"') < html.indexOf('id="profile-settings"'));
+  assert.ok(html.indexOf('id="visitor-comments"') < html.indexOf('id="content-library"'));
 });
 
 test('admin dashboard has dedicated small-screen layout rules', () => {

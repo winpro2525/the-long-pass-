@@ -17,45 +17,33 @@
   <main id="main-content" class="wrap page-main admin-main">
     <section id="admin-login" class="admin-login">
       <div class="admin-login-copy">
-        <p class="admin-kicker">THE LONG PASS <span>·</span> مساحة المالك</p>
-        <h1>مكتبك الإبداعي،<br>مرتب من هنا.</h1>
-        <p>حدّث هويتك، أضف مشروعاً، وتابع ما يكتبه الزوار—كل ذلك في مكان واحد.</p>
-        <div class="admin-login-foot"><span class="admin-login-mark" aria-hidden="true">ل</span><span>دخول خاص بصاحب الموقع</span></div>
+        <p class="admin-kicker">مساحة المالك</p>
+        <h1>لوحة التحكم</h1>
+        <p>إدارة ملفك وأعمالك ومنشوراتك من مكان واحد.</p>
       </div>
       <div class="admin-login-form-panel">
-        <div class="admin-card-heading"><span class="admin-step">01</span><div><p class="eyebrow">مرحباً بعودتك</p><h2>تسجيل الدخول</h2></div></div>
-        <p class="muted admin-login-note">استخدم حساب المالك للوصول إلى لوحة الإدارة.</p>
+        <div class="admin-card-heading"><div><p class="eyebrow">دخول آمن</p><h2>تسجيل الدخول</h2></div></div>
+        <p class="muted admin-login-note">هذه المساحة مخصصة لصاحب الموقع فقط.</p>
         <form id="login-form" class="stack-form">
           <label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required></label>
           <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
-          <button class="button button-primary" type="submit">دخول آمن <span aria-hidden="true">←</span></button>
+          <button class="button button-primary" type="submit">دخول آمن</button>
         </form>
         <p id="login-error" class="error-message" role="alert"></p>
       </div>
     </section>
     <section id="admin-panel" class="hidden">
       <div class="admin-panel-heading">
-        <div><p class="admin-kicker">THE LONG PASS <span>·</span> مساحة المالك</p><h1>إدارة المحتوى</h1><p class="muted">مساحة عملك اليومية؛ الملف، المشاريع، وما يتركه الزوار من تعليقات.</p></div>
-        <div class="admin-panel-note"><span class="admin-panel-note-mark" aria-hidden="true">ل</span><span><b>لوحة المالك</b><small>المحتوى يبقى بيدك</small></span></div>
+        <div><p class="admin-kicker">مساحة المالك</p><h1>لوحة التحكم</h1><p class="muted">هنا يمكنك إدارة ملفك وأعمالك ومنشوراتك.</p></div>
+        <div class="admin-panel-note"><span class="admin-panel-note-mark" aria-hidden="true">ل</span><span><b>ذا لونغ باس</b><small>المحتوى يبقى بيدك</small></span></div>
       </div>
       <nav class="admin-dashboard-nav" aria-label="أقسام لوحة الإدارة">
-        <a href="#profile-settings">الملف التعريفي</a><a href="#content-editor">إضافة محتوى</a><a href="#content-library">المكتبة</a><a href="#visitor-comments">تعليقات الزوار</a>
+        <a class="active" href="#admin-panel" aria-current="page">عام</a><a href="#profile-settings">الملف التعريفي</a><a href="#content-library">الأعمال والمنشورات</a><a href="#visitor-comments">التعليقات</a><a href="#content-editor">إضافة محتوى</a>
       </nav>
       <div class="admin-columns">
-        <section id="profile-settings" class="admin-card" data-3d data-3d-strength="0.35">
-          <div class="admin-card-heading"><span class="admin-step">01</span><div><p class="eyebrow">هويتك على الموقع</p><h2>الملف التعريفي</h2></div></div>
-          <form id="profile-form" class="stack-form">
-            <label>الاسم الظاهر<input name="display_name" maxlength="80" required></label>
-            <label>العنوان المختصر<input name="tagline" maxlength="140" placeholder="اذكر تخصصك أو نوع الخدمات التي تقدمها" required></label>
-            <label>نبذة<textarea name="bio" rows="5" maxlength="2000" placeholder="عرّف الزائر بخبرتك وطريقة عملك وما يميز مشاريعك."></textarea></label>
-            <label>البريد الظاهر للزوار<input name="contact_email" type="email"></label>
-            <label>رابط صورة الملف<input name="avatar_path" type="url" dir="ltr"></label>
-            <label>روابطك الاجتماعية<textarea name="social_links" rows="4" dir="ltr" aria-describedby="social-help"></textarea><small id="social-help" class="muted">اكتب اسماً ورابطاً في كل سطر، وافصل بينهما بعلامة |. يظهر زر المراسلة للزوار عند إضافة بريدك.</small></label>
-            <button class="button button-secondary" type="submit">حفظ الملف</button>
-          </form>
-        </section>
-        <section id="content-editor" class="admin-card" data-3d data-3d-strength="0.35">
-          <div class="admin-card-heading"><span class="admin-step">02</span><div><p class="eyebrow">من الفكرة إلى النشر</p><h2 id="editor-title">إضافة عمل أو منشور</h2></div></div>
+        <section id="content-editor" class="admin-card" data-3d data-3d-strength="0.25">
+          <div class="admin-card-heading"><div><p class="eyebrow">مشاركة جديدة</p><h2 id="editor-title">إضافة عمل أو منشور</h2></div></div>
+          <p class="admin-card-intro">شارك عملاً جديداً أو اكتب منشوراً مع جمهورك.</p>
           <form id="item-form" class="stack-form">
             <input name="id" type="hidden">
             <label>النوع<select name="kind"><option value="work">عمل إبداعي</option><option value="note">منشور أو فكرة</option></select></label>
@@ -70,15 +58,30 @@
             <div class="button-row"><button class="button button-primary" type="submit">حفظ المحتوى</button><button id="reset-item" class="button button-secondary" type="button">تفريغ النموذج</button></div>
           </form>
         </section>
+        <section id="profile-settings" class="admin-card" data-3d data-3d-strength="0.25">
+          <div class="admin-card-heading"><div><p class="eyebrow">هويتك على الموقع</p><h2>الملف التعريفي</h2></div></div>
+          <p class="admin-card-intro">معلوماتك كما تظهر للزوار في صفحة «عنّي».</p>
+          <form id="profile-form" class="stack-form">
+            <label>الاسم الظاهر<input name="display_name" maxlength="80" required></label>
+            <label>العنوان المختصر<input name="tagline" maxlength="140" placeholder="اذكر تخصصك أو نوع الخدمات التي تقدمها" required></label>
+            <label>نبذة<textarea name="bio" rows="5" maxlength="2000" placeholder="عرّف الزائر بخبرتك وطريقة عملك وما يميز مشاريعك."></textarea></label>
+            <label>البريد الظاهر للزوار<input name="contact_email" type="email"></label>
+            <label>رابط صورة الملف<input name="avatar_path" type="url" dir="ltr"></label>
+            <label>روابطك الاجتماعية<textarea name="social_links" rows="4" dir="ltr" aria-describedby="social-help"></textarea><small id="social-help" class="muted">اكتب اسماً ورابطاً في كل سطر، وافصل بينهما بعلامة |. يظهر زر المراسلة للزوار عند إضافة بريدك.</small></label>
+            <button class="button button-secondary" type="submit">حفظ الملف</button>
+          </form>
+        </section>
       </div>
       <div class="admin-list-grid">
-        <section id="content-library" class="admin-card admin-list-section" data-3d data-3d-strength="0.3">
-          <div class="admin-card-heading"><span class="admin-step">03</span><div><p class="eyebrow">ما نشرته وما ينتظر</p><h2>الأعمال والمنشورات</h2></div></div>
-          <div id="admin-items" class="admin-list"></div>
-        </section>
-        <section id="visitor-comments" class="admin-card admin-list-section" data-3d data-3d-strength="0.3">
-          <div class="admin-card-heading"><span class="admin-step">04</span><div><p class="eyebrow">صوت المجتمع</p><h2>تعليقات الزوار</h2></div></div>
+        <section id="visitor-comments" class="admin-card admin-list-section" data-3d data-3d-strength="0.2">
+          <div class="admin-card-heading"><div><p class="eyebrow">تفاعل الزوار</p><h2>تعليقات الزوار</h2></div></div>
+          <p class="admin-card-intro">آخر ما كتبه الزوار على أعمالك ومنشوراتك.</p>
           <div id="admin-comments" class="admin-list"></div>
+        </section>
+        <section id="content-library" class="admin-card admin-list-section" data-3d data-3d-strength="0.2">
+          <div class="admin-card-heading"><div><p class="eyebrow">محتواك</p><h2>الأعمال والمنشورات</h2></div></div>
+          <p class="admin-card-intro">المسودات والمنشورات التي تديرها.</p>
+          <div id="admin-items" class="admin-list"></div>
         </section>
       </div>
     </section>
