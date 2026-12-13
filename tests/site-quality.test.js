@@ -103,6 +103,18 @@ test('the visible site brand is consistently LUNA without touching stored profil
   assert.match(js, /display_name:'LUNA'/);
 });
 
+test('published guide sections render their own accessible explanatory illustrations', () => {
+  const keys = ['idea-overview','idea-goal','idea-visitor','idea-content','idea-wireframe','idea-review','color-overview','color-palette','color-contrast','color-spacing','color-mobile','color-review','code-overview','code-components','code-html','code-responsive','code-interaction','code-test','code-workflow'];
+  for (const key of keys) assert.ok(js.includes(`'${key}':[`), `Missing illustration mapping for ${key}`);
+  assert.match(js, /function renderArticleBody\(body\)/);
+  assert.match(js, /function renderArticleIllustration\(key\)/);
+  assert.match(js, /<figure class="article-illustration"><svg/);
+  assert.match(js, /escapeHtml\(info\[0\]\)/);
+  assert.match(js, /renderArticleBody\(item\.body\)/);
+  assert.match(css, /\.article-illustrated-section\{[^}]*grid-template-columns/);
+  assert.match(css, /@media\(max-width:680px\)\{\.article-illustrated-section\{grid-template-columns:1fr/);
+});
+
 test('home tech bubbles travel to the LUNA title and return in a repeating loop', () => {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(home, /<\/a>\s*<div class="tech-bubbles" aria-hidden="true"/);

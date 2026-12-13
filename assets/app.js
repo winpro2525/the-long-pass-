@@ -148,6 +148,73 @@
     renderCards($('#works-grid'), items.filter(item => item.kind === 'work'), counts, 'لا توجد أعمال منشورة حالياً. يمكنك التعرّف على صاحب الموقع من صفحة النبذة.', { href:'about.html', label:'نبذة وتواصل' });
     renderCards($('#notes-grid'), items.filter(item => item.kind === 'note'), counts, 'لا توجد منشورات حالياً.');
   }
+  const ARTICLE_VISUALS = Object.freeze({
+    'idea-overview':['الفكرة تتحول إلى مخطط أولي','bridge'],
+    'idea-goal':['تحديد هدف الصفحة','target'],
+    'idea-visitor':['فهم احتياج الزائر','visitor'],
+    'idea-content':['ترتيب المحتوى بحسب الأولوية','order'],
+    'idea-wireframe':['رسم تخطيط الصفحة','wireframe'],
+    'idea-review':['مراجعة الصفحة قبل البرمجة','checklist'],
+    'color-overview':['عناصر التوازن البصري','palette'],
+    'color-palette':['اختيار لوحة ألوان محدودة','palette'],
+    'color-contrast':['فحص تباين النص والخلفية','contrast'],
+    'color-spacing':['تنظيم المسافات','spacing'],
+    'color-mobile':['اختبار الواجهة على الهاتف','phone'],
+    'color-review':['قائمة مراجعة الألوان والمسافات','checklist'],
+    'code-overview':['الانتقال من التصميم إلى التنفيذ','bridge'],
+    'code-components':['تقسيم الصفحة إلى مكونات','components'],
+    'code-html':['بناء هيكل HTML واضح','document'],
+    'code-responsive':['تنسيق متجاوب للشاشات','responsive'],
+    'code-interaction':['تفاعل واضح وقابل للوصول','interaction'],
+    'code-test':['اختبار الموقع قبل النشر','devices'],
+    'code-workflow':['تسلسل التصميم والتنفيذ','workflow']
+  });
+  const ARTICLE_DRAWINGS = Object.freeze({
+    bridge:'<rect x="28" y="48" width="105" height="96" rx="12" fill="var(--surface-2)" stroke="var(--line)"/><rect x="42" y="62" width="77" height="12" rx="5" fill="var(--teal)"/><rect x="42" y="84" width="34" height="42" rx="5" fill="var(--accent)" opacity=".72"/><path d="M145 96h33m-10-10 10 10-10 10" fill="none" stroke="var(--teal)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M207 62h35M207 81h56M207 100h46M207 119h30" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>',
+    target:'<circle cx="153" cy="96" r="55" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/><circle cx="153" cy="96" r="37" fill="none" stroke="var(--teal)" stroke-width="5"/><circle cx="153" cy="96" r="18" fill="none" stroke="var(--accent)" stroke-width="5"/><circle cx="153" cy="96" r="6" fill="var(--amber)"/><path d="m236 43-63 48m0 0 4-20m-4 20 20-2" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+    visitor:'<circle cx="111" cy="77" r="22" fill="var(--amber)"/><path d="M67 150c4-29 20-44 44-44s40 15 44 44" fill="var(--teal)" opacity=".82"/><path d="M175 53h91a10 10 0 0 1 10 10v37a10 10 0 0 1-10 10h-43l-22 18v-18h-26a10 10 0 0 1-10-10V63a10 10 0 0 1 10-10Z" fill="var(--surface-2)" stroke="var(--line)" stroke-width="3"/><path d="M195 75h53m-53 15h38" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>',
+    order:'<rect x="47" y="45" width="205" height="33" rx="10" fill="var(--teal)" opacity=".86"/><rect x="66" y="92" width="168" height="28" rx="9" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/><rect x="84" y="134" width="132" height="22" rx="8" fill="var(--accent)" opacity=".74"/><path d="M150 79v11m0 30v11" stroke="var(--amber)" stroke-width="4" stroke-linecap="round"/>',
+    wireframe:'<rect x="40" y="38" width="240" height="120" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/><path d="M40 62h240" stroke="var(--line)" stroke-width="3"/><circle cx="56" cy="50" r="4" fill="var(--accent)"/><circle cx="70" cy="50" r="4" fill="var(--amber)"/><rect x="58" y="75" width="90" height="28" rx="5" fill="var(--teal)" opacity=".7"/><rect x="160" y="75" width="100" height="28" rx="5" fill="var(--surface-2)" stroke="var(--line)"/><rect x="58" y="114" width="58" height="28" rx="5" fill="var(--accent)" opacity=".62"/><rect x="126" y="114" width="58" height="28" rx="5" fill="var(--surface-2)" stroke="var(--line)"/><rect x="194" y="114" width="66" height="28" rx="5" fill="var(--surface-2)" stroke="var(--line)"/>',
+    checklist:'<rect x="82" y="38" width="166" height="120" rx="14" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/><path d="m103 69 7 7 13-15m-20 42 7 7 13-15m-20 42 7 7 13-15" fill="none" stroke="var(--teal)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 69h77m-77 42h77m-77 42h53" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>',
+    palette:'<path d="M158 36c-60 0-105 39-105 84 0 34 26 54 56 54h18c12 0 18-12 12-22-7-12 2-24 16-24h20c38 0 62-20 62-47 0-25-34-45-79-45Z" fill="var(--surface-2)" stroke="var(--line)" stroke-width="3"/><circle cx="98" cy="91" r="11" fill="var(--teal)"/><circle cx="132" cy="68" r="11" fill="var(--accent)"/><circle cx="173" cy="66" r="11" fill="var(--amber)"/><circle cx="205" cy="91" r="11" fill="var(--teal)" opacity=".58"/><rect x="74" y="145" width="40" height="13" rx="6" fill="var(--teal)"/><rect x="121" y="145" width="40" height="13" rx="6" fill="var(--accent)"/><rect x="168" y="145" width="40" height="13" rx="6" fill="var(--amber)"/>',
+    contrast:'<rect x="48" y="43" width="108" height="104" rx="13" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/><rect x="164" y="43" width="108" height="104" rx="13" fill="var(--ink)"/><path d="M71 78h61m-61 20h45m-45 20h57" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M187 78h61m-61 20h45m-45 20h57" stroke="var(--surface)" stroke-width="7" stroke-linecap="round"/><circle cx="154" cy="153" r="14" fill="var(--teal)"/>',
+    spacing:'<rect x="67" y="45" width="186" height="105" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="3"/><rect x="92" y="64" width="136" height="67" rx="8" fill="var(--surface)" stroke="var(--teal)" stroke-width="3"/><rect x="119" y="80" width="82" height="36" rx="6" fill="var(--accent)" opacity=".72"/><path d="M68 164h184m-168-7v14m32-14v9m32-9v14m32-14v9m32-14v14m32-14v9" stroke="var(--amber)" stroke-width="3" stroke-linecap="round"/>',
+    phone:'<rect x="111" y="29" width="98" height="142" rx="19" fill="var(--surface-2)" stroke="var(--line)" stroke-width="4"/><rect x="122" y="49" width="76" height="20" rx="6" fill="var(--teal)"/><rect x="122" y="77" width="76" height="33" rx="6" fill="var(--surface)" stroke="var(--line)"/><rect x="122" y="118" width="34" height="34" rx="6" fill="var(--accent)" opacity=".7"/><rect x="164" y="118" width="34" height="34" rx="6" fill="var(--amber)" opacity=".72"/><circle cx="160" cy="38" r="3" fill="var(--muted)"/>',
+    components:'<rect x="43" y="44" width="94" height="48" rx="9" fill="var(--teal)" opacity=".78"/><rect x="151" y="44" width="126" height="48" rx="9" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/><rect x="43" y="105" width="66" height="51" rx="9" fill="var(--accent)" opacity=".72"/><rect x="122" y="105" width="66" height="51" rx="9" fill="var(--amber)" opacity=".72"/><rect x="201" y="105" width="76" height="51" rx="9" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/><path d="M137 67h14M109 130h13m66 0h13" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>',
+    document:'<path d="M93 34h93l39 39v87a10 10 0 0 1-10 10H93a10 10 0 0 1-10-10V44a10 10 0 0 1 10-10Z" fill="var(--surface-2)" stroke="var(--line)" stroke-width="3"/><path d="M186 35v39h38" fill="none" stroke="var(--line)" stroke-width="3"/><rect x="105" y="87" width="97" height="16" rx="5" fill="var(--teal)"/><path d="M105 119h101m-101 18h85" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>',
+    responsive:'<rect x="36" y="47" width="180" height="104" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="3"/><rect x="49" y="60" width="154" height="76" rx="5" fill="var(--surface)"/><path d="M24 159h205l-16 12H41Z" fill="var(--teal)" opacity=".8"/><rect x="222" y="83" width="58" height="87" rx="12" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="4"/><rect x="231" y="96" width="40" height="47" rx="5" fill="var(--surface)"/><circle cx="251" cy="159" r="3" fill="var(--accent)"/>',
+    interaction:'<rect x="49" y="61" width="157" height="74" rx="14" fill="var(--teal)"/><rect x="67" y="82" width="121" height="31" rx="15" fill="var(--surface)"/><path d="m214 83 39 36-21 3 11 22-10 5-12-23-14 16Z" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"/><path d="M227 49c13 4 22 13 25 25" fill="none" stroke="var(--amber)" stroke-width="5" stroke-linecap="round"/>',
+    devices:'<rect x="39" y="51" width="157" height="98" rx="9" fill="var(--surface-2)" stroke="var(--line)" stroke-width="3"/><rect x="51" y="63" width="133" height="69" rx="4" fill="var(--teal)" opacity=".65"/><path d="M27 157h181l-14 11H42Z" fill="var(--line)"/><rect x="220" y="69" width="55" height="91" rx="12" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="4"/><path d="m226 105 10 10 20-24" fill="none" stroke="var(--teal)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+    workflow:'<path d="M83 98h61m30 0h61" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/><circle cx="65" cy="98" r="27" fill="var(--teal)"/><circle cx="160" cy="98" r="27" fill="var(--accent)"/><circle cx="255" cy="98" r="27" fill="var(--amber)"/><path d="m132 91 11 7-11 7m95-14 11 7-11 7" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+  });
+  function renderArticleIllustration(key) {
+    const info = ARTICLE_VISUALS[key];
+    const drawing = ARTICLE_DRAWINGS[info?.[1]];
+    if (!info || !drawing) return '';
+    return `<figure class="article-illustration"><svg class="article-illustration-svg" viewBox="0 0 320 190" aria-hidden="true" focusable="false"><rect x="8" y="8" width="304" height="174" rx="22" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>${drawing}</svg><figcaption>${escapeHtml(info[0])}</figcaption></figure>`;
+  }
+  function renderArticleCopy(text) {
+    return text.trim().split(/\n\s*\n/).map(block => {
+      const lines = block.trim().split('\n').filter(Boolean);
+      if (!lines.length) return '';
+      const heading = lines[0].match(/^[٠-٩]+\.\s*(.+)$/u);
+      if (heading) return `<h2>${escapeHtml(heading[1])}</h2>${lines.slice(1).map(line => `<p>${escapeHtml(line)}</p>`).join('')}`;
+      return lines.map(line => `<p>${escapeHtml(line)}</p>`).join('');
+    }).join('');
+  }
+  function renderArticleBody(body) {
+    if (!/\[\[visual:[a-z0-9-]+\]\]/i.test(String(body || ''))) return escapeHtml(body || '');
+    const parts = String(body).split(/\[\[visual:([a-z0-9-]+)\]\]/i);
+    let sections = '';
+    if (parts[0].trim()) sections += `<section class="article-illustrated-section"><div class="article-copy">${renderArticleCopy(parts[0])}</div></section>`;
+    for (let i = 1; i < parts.length; i += 2) {
+      const key = parts[i].toLowerCase();
+      const copy = parts[i + 1] || '';
+      sections += `<section class="article-illustrated-section"><div class="article-copy">${renderArticleCopy(copy)}</div>${renderArticleIllustration(key)}</section>`;
+    }
+    return `<div class="article-illustrated-body">${sections}</div>`;
+  }
+
   function renderItem(item) {
     const root = $('#item-content');
     if (!root) return;
@@ -155,7 +222,7 @@
     const url = mediaUrl(item.media_path);
     const media = url ? (/\.(mp4|webm)(\?|$)/i.test(url) ? `<video controls playsinline preload="metadata" src="${escapeHtml(url)}"></video>` : `<img src="${escapeHtml(url)}" alt="${escapeHtml(item.title)}">`) : '';
     const external = safeUrl(item.external_url || '');
-    root.innerHTML = `<p class="eyebrow">${kind} · ${formatDate(item.created_at)}</p><h1>${escapeHtml(item.title)}</h1><p class="item-summary">${escapeHtml(item.summary)}</p>${media ? `<div class="item-media">${media}</div>` : ''}<div class="item-body">${escapeHtml(item.body)}</div>${external ? `<p><a class="button button-secondary" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">زيارة رابط العمل</a></p>` : ''}`;
+    root.innerHTML = `<p class="eyebrow">${kind} · ${formatDate(item.created_at)}</p><h1>${escapeHtml(item.title)}</h1><p class="item-summary">${escapeHtml(item.summary)}</p>${media ? `<div class="item-media">${media}</div>` : ''}<div class="item-body">${renderArticleBody(item.body)}</div>${external ? `<p><a class="button button-secondary" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">زيارة رابط العمل</a></p>` : ''}`;
     document.title = `${item.title} — LUNA`;
     const shareDescription = String(item.summary || item.body || 'عمل إبداعي من LUNA.').slice(0, 200);
     const shareUrl = new URL(location.href); shareUrl.searchParams.set('id', item.id);
