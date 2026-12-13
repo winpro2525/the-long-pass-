@@ -103,16 +103,18 @@ test('the visible site brand is consistently LUNA without touching stored profil
   assert.match(js, /display_name:'LUNA'/);
 });
 
-test('home hero has accessible floating tech encouragement bubbles with reduced-motion support', () => {
+test('home tech bubbles travel to the LUNA title and return in a repeating loop', () => {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(home, /class="tech-bubbles" aria-hidden="true"/);
+  assert.match(home, /<\/a>\s*<div class="tech-bubbles" aria-hidden="true"/);
   for (const phrase of ['فكّر، جرّب، ابتكر', 'اكتب أول سطر', 'كل خطأ يعلّمك', 'حوّل الفكرة إلى كود']) assert.ok(home.includes(phrase), `Missing tech bubble phrase: ${phrase}`);
-  assert.match(css, /\.tech-bubble\{[^}]*animation:tech-bubble-orbit \.95s linear infinite/);
-  assert.ok(css.includes('@keyframes tech-bubble-orbit{'));
-  assert.ok(css.includes('animation:tech-bubble-orbit .95s linear infinite'));
-  assert.ok(css.includes('rotateZ(90deg) translateX(12px) rotateZ(-90deg)'));
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{[^}]*animation:none!important/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.tech-bubble\{animation:tech-bubble-orbit-gentle 1\.5s linear infinite!important\}/);
+  assert.match(css, /\.tech-bubble:nth-child\(1\)\{--bubble-start-x:5%;--bubble-start-y:24%\}/);
+  assert.match(js, /function bindHeroBubbleJourney\(\)/);
+  assert.match(js, /const target = \$\('#profile-name', hero \|\| document\)/);
+  assert.match(js, /bubble\.animate\(\[/);
+  assert.match(js, /translate3d\(\$\{travelX\}px,\$\{travelY\}px,18px\)/);
+  assert.match(js, /duration, delay:-index \* duration \/ 4, iterations:Infinity/);
+  assert.match(js, /const duration = reducedMotion \? 1500 : 950/);
+  assert.match(js, /if \(page === 'home'\) bindHeroBubbleJourney\(\)/);
 });
 
 test('the owner editor explains the profile details and sections of a case study', () => {

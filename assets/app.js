@@ -481,6 +481,59 @@
     });
   }
 
+  function bindHeroBubbleJourney() {
+    const hero = $('.hero');
+    const target = $('#profile-name', hero || document);
+    const bubbles = $$('.tech-bubble', hero || document);
+    if (!hero || !target || !bubbles.length || typeof bubbles[0].animate !== 'function') return;
+
+    const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let animations = [];
+    let resizeFrame = 0;
+    const placeBubbles = () => {
+      animations.forEach(animation => animation.cancel());
+      animations = [];
+      const heroRect = hero.getBoundingClientRect();
+      const nameRange = document.createRange();
+      nameRange.selectNodeContents(target);
+      const nameRect = nameRange.getBoundingClientRect();
+      if (!heroRect.width || !heroRect.height || !nameRect.width || !nameRect.height) return;
+
+      const reducedMotion = Boolean(motionQuery?.matches);
+      const duration = reducedMotion ? 1500 : 950;
+      const yOffsets = [-18, -18, 18, 18];
+      bubbles.forEach((bubble, index) => {
+        const bubbleRect = bubble.getBoundingClientRect();
+        const side = index % 2 === 0 ? -1 : 1;
+        const desiredX = nameRect.left + nameRect.width / 2 + side * (nameRect.width / 2 + bubbleRect.width * 0.38);
+        const desiredY = nameRect.top + nameRect.height / 2 + yOffsets[index];
+        const targetX = Math.max(heroRect.left + bubbleRect.width / 2 + 8, Math.min(heroRect.right - bubbleRect.width / 2 - 8, desiredX));
+        const targetY = Math.max(heroRect.top + bubbleRect.height / 2 + 8, Math.min(heroRect.bottom - bubbleRect.height / 2 - 8, desiredY));
+        const startX = bubbleRect.left + bubbleRect.width / 2;
+        const startY = bubbleRect.top + bubbleRect.height / 2;
+        const travelX = Math.round(targetX - startX);
+        const travelY = Math.round(targetY - startY);
+        animations.push(bubble.animate([
+          { transform:'translate3d(0,0,0)', offset:0 },
+          { transform:`translate3d(${travelX}px,${travelY}px,18px)`, offset:.5 },
+          { transform:'translate3d(0,0,0)', offset:1 }
+        ], { duration, delay:-index * duration / 4, iterations:Infinity, easing:'ease-in-out' }));
+      });
+    };
+
+    const schedulePlacement = () => {
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        placeBubbles();
+      });
+    };
+    schedulePlacement();
+    document.fonts?.ready?.then(schedulePlacement).catch(() => {});
+    window.addEventListener('resize', schedulePlacement, { passive:true });
+    motionQuery?.addEventListener?.('change', schedulePlacement);
+  }
+
   function startTheme() {
     let saved = '';
     try { saved = localStorage.getItem('tlp-theme') || ''; } catch { log('debug', 'theme-storage-unavailable'); }
@@ -499,6 +552,7 @@
   });
   startTheme();
   bind3DInteractions();
+  if (page === 'home') bindHeroBubbleJourney();
   if (page === 'admin') adminStart();
   else if (db) loadPublic();
   else if (page !== 'privacy') toast('خدمة المحتوى غير متاحة حالياً.', true);
