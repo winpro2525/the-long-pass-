@@ -103,14 +103,19 @@ test('the visible site brand is consistently LUNA without touching stored profil
   assert.match(js, /display_name:'LUNA'/);
 });
 
-test('published guide sections render their own accessible explanatory illustrations', () => {
+test('published article sections render licensed real photographs with credits', () => {
   const keys = ['idea-overview','idea-goal','idea-visitor','idea-content','idea-wireframe','idea-review','color-overview','color-palette','color-contrast','color-spacing','color-mobile','color-review','code-overview','code-components','code-html','code-responsive','code-interaction','code-test','code-workflow'];
   for (const key of keys) assert.ok(js.includes(`'${key}':[`), `Missing illustration mapping for ${key}`);
   assert.match(js, /function renderArticleBody\(body\)/);
   assert.match(js, /function renderArticleIllustration\(key\)/);
-  assert.match(js, /<figure class="article-illustration"><svg/);
+  assert.match(js, /<figure class="article-illustration"><img class="article-illustration-photo"/);
+  assert.match(js, /photo-credit/);
   assert.match(js, /escapeHtml\(info\[0\]\)/);
-  for (const key of ['news-overview','news-workspace-agent','news-persistent-model','news-cryptography','news-risk-assessment']) assert.ok(js.includes(`'${key}':[`), `Missing news illustration mapping for ${key}`);
+  assert.doesNotMatch(js, /ARTICLE_DRAWINGS/);
+  for (const key of [...keys,'news-overview','news-workspace-agent','news-persistent-model','news-cryptography','news-risk-assessment']) {
+    assert.ok(js.includes(`'${key}':['${key}.jpg'`), `Missing real-photo mapping for ${key}`);
+    assert.ok(fs.existsSync(path.join(root, 'assets', 'article-photos', `${key}.jpg`)), `Missing photo asset for ${key}`);
+  }
   for (const source of ['news-google-workspace','news-openai-reuters','news-crypto-joint-statement','news-anthropic-risk']) assert.ok(js.includes(`'${source}':[`), `Missing source link mapping for ${source}`);
   assert.match(js, /function renderArticleBody\(body\)/);
   assert.match(js, /function renderArticleIllustration\(key\)/);
