@@ -107,12 +107,12 @@ test('home hero has accessible floating tech encouragement bubbles with reduced-
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(home, /class="tech-bubbles" aria-hidden="true"/);
   for (const phrase of ['فكّر، جرّب، ابتكر', 'اكتب أول سطر', 'كل خطأ يعلّمك', 'حوّل الفكرة إلى كود']) assert.ok(home.includes(phrase), `Missing tech bubble phrase: ${phrase}`);
-  assert.match(css, /\.tech-bubble\{[^}]*animation:tech-bubble-float/);
-  assert.ok(css.includes('@keyframes tech-bubble-float'));
-  assert.ok(css.includes('animation:tech-bubble-float 3.8s ease-in-out infinite'));
-  assert.ok(css.includes('50%{transform:translate3d(3px,-16px,32px)'));
+  assert.match(css, /\.tech-bubble\{[^}]*animation:tech-bubble-orbit \.95s linear infinite/);
+  assert.ok(css.includes('@keyframes tech-bubble-orbit{'));
+  assert.ok(css.includes('animation:tech-bubble-orbit .95s linear infinite'));
+  assert.ok(css.includes('rotateZ(90deg) translateX(12px) rotateZ(-90deg)'));
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{[^}]*animation:none!important/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.tech-bubble\{animation:tech-bubble-float-gentle 6s ease-in-out infinite!important\}/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.tech-bubble\{animation:tech-bubble-orbit-gentle 1\.5s linear infinite!important\}/);
 });
 
 test('the owner editor explains the profile details and sections of a case study', () => {
