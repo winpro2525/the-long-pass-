@@ -328,16 +328,22 @@
   async function toggleLike(button) {
     const id = button.dataset.like;
     if (!id || button.disabled) return;
-    button.disabled = true;
-    const { data, error } = await db.rpc('creator_toggle_like', { p_item_id:id, p_visitor_key:getVisitorKey() });
-    button.disabled = false;
-    if (error) { log('warn', 'like-submit-failed', error.code); toast('تعذّر تسجيل الإعجاب حالياً.', true); return; }
-    const result = Array.isArray(data) ? data[0] : data;
-    if (!result) { toast('تعذّر تحديث الإعجاب.', true); return; }
-    if (result.liked) likedItems.add(id); else likedItems.delete(id);
-    saveLikedItems();
-    likeCounts.set(id, Number(result.likes_count));
-    $$('[data-like]').filter(node => node.dataset.like === id).forEach(node => setLikeButton(node, id, Number(result.likes_count)));
+    button.disabled = true; button.setAttribute('aria-busy', 'true');
+    try {
+      const { data, error } = await db.rpc('creator_toggle_like', { p_item_id:id, p_visitor_key:getVisitorKey() });
+      if (error) { log('warn', 'like-submit-failed', error.code); toast('تعذّر تسجيل الإعجاب حالياً.', true); return; }
+      const result = Array.isArray(data) ? data[0] : data;
+      if (!result) { toast('تعذّر تحديث الإعجاب.', true); return; }
+      if (result.liked) likedItems.add(id); else likedItems.delete(id);
+      saveLikedItems();
+      likeCounts.set(id, Number(result.likes_count));
+      $$('[data-like]').filter(node => node.dataset.like === id).forEach(node => setLikeButton(node, id, Number(result.likes_count)));
+    } catch (error) {
+      log('warn', 'like-submit-request-failed', error.code || error.name);
+      toast('تعذّر الاتصال لتسجيل الإعجاب؛ أعد المحاولة.', true);
+    } finally {
+      button.disabled = false; button.removeAttribute('aria-busy');
+    }
   }
 
   async function loadPublic() {
@@ -401,28 +407,59 @@
     if (!db) { loginError.textContent = 'تعذّر الاتصال بخدمة الإدارة.'; return; }
     const showPanel = async session => {
       if (!session) { dashboardObserver?.disconnect(); login.classList.remove('hidden'); panel.classList.add('hidden'); $('#admin-account').classList.add('hidden'); return; }
-      const { data: isAdmin, error: authorizationError } = await db.rpc('is_admin');
-      if (authorizationError || isAdmin !== true) {
-        log('warn', 'admin-authorization-failed', authorizationError?.code || 'not_admin');
-        await db.auth.signOut(); loginError.textContent = 'هذا الحساب غير مخوّل لإدارة الموقع.'; return;
+      loginError.textContent = '';
+      try {
+        const { data: isAdmin, error: authorizationError } = await db.rpc('is_admin');
+        if (authorizationError) throw authorizationError;
+        if (isAdmin !== true) {
+          log('warn', 'admin-authorization-failed', 'not_admin');
+          await db.auth.signOut(); loginError.textContent = 'هذا الحساب غير مخوّل لإدارة الموقع.'; return;
+        }
+        login.classList.add('hidden'); panel.classList.remove('hidden'); $('#admin-account').classList.remove('hidden');
+        observeDashboardSections();
+        await Promise.all([loadAdminProfile(), loadAdminItems()]);
+        await loadAdminComments();
+      } catch (error) {
+        log('error', 'admin-panel-load-failed', error.code || error.name);
+        loginError.textContent = 'تعذّر تحميل لوحة الإدارة؛ تحقق من الاتصال ثم أعد المحاولة.';
       }
-      login.classList.add('hidden'); panel.classList.remove('hidden'); $('#admin-account').classList.remove('hidden');
-      observeDashboardSections();
-      await Promise.all([loadAdminProfile(), loadAdminItems()]);
-      await loadAdminComments();
     };
-    const { data } = await db.auth.getSession(); await showPanel(data.session);
+    try {
+      const { data, error } = await db.auth.getSession();
+      if (error) throw error;
+      await showPanel(data.session);
+    } catch (error) {
+      log('error', 'admin-session-load-failed', error.code || error.name);
+      loginError.textContent = 'تعذّر الاتصال بخدمة الدخول؛ حدّث الصفحة وحاول مجدداً.';
+    }
     $('#login-form').addEventListener('submit', async event => {
       event.preventDefault(); loginError.textContent = '';
       const button = $('button[type="submit"]', event.currentTarget); button.disabled = true;
+      const originalLabel = button.textContent; button.setAttribute('aria-busy', 'true'); button.textContent = 'جارٍ التحقق…';
       const values = new FormData(event.currentTarget);
-      const { data:result, error } = await db.auth.signInWithPassword({ email:String(values.get('email')).trim(), password:String(values.get('password')) });
-      button.disabled = false;
-      if (error) { log('warn', 'admin-login-failed', error.code); loginError.textContent = 'تعذّر تسجيل الدخول؛ تحقق من بيانات المالك.'; return; }
-      await showPanel(result.session);
+      try {
+        const { data:result, error } = await db.auth.signInWithPassword({ email:String(values.get('email')).trim(), password:String(values.get('password')) });
+        if (error) { log('warn', 'admin-login-failed', error.code); loginError.textContent = 'تعذّر تسجيل الدخول؛ تحقق من بيانات المالك.'; return; }
+        await showPanel(result.session);
+      } catch (error) {
+        log('error', 'admin-login-request-failed', error.code || error.name);
+        loginError.textContent = 'تعذّر الاتصال بخدمة الدخول؛ أعد المحاولة بعد قليل.';
+      } finally {
+        button.disabled = false; button.removeAttribute('aria-busy'); button.textContent = originalLabel;
+      }
     });
     db.auth.onAuthStateChange((_event, session) => { if (!session) queueMicrotask(() => showPanel(null)); });
-    $('#logout-button').addEventListener('click', async () => { await db.auth.signOut(); await showPanel(null); toast('تم تسجيل الخروج.'); });
+    $('#logout-button').addEventListener('click', async event => {
+      const button = event.currentTarget; button.disabled = true;
+      try {
+        const { error } = await db.auth.signOut();
+        if (error) throw error;
+        await showPanel(null); toast('تم تسجيل الخروج.');
+      } catch (error) {
+        log('error', 'admin-logout-failed', error.code || error.name);
+        toast('تعذّر تسجيل الخروج؛ أعد المحاولة.', true);
+      } finally { button.disabled = false; }
+    });
     $('#item-form').addEventListener('submit', saveItem);
     $('#profile-form').addEventListener('submit', saveProfile);
     $('#reset-item').addEventListener('click', resetItemForm);
@@ -430,16 +467,22 @@
     $('#admin-comments').addEventListener('click', handleCommentAction);
   }
   async function loadAdminProfile() {
-    const { data, error } = await db.from('creator_profile').select('*').eq('id', 1).single();
-    if (error) { log('error', 'admin-profile-load-failed', error.code); toast('تعذّر تحميل الملف التعريفي.', true); return; }
-    setForm($('#profile-form'), { ...data, social_links:socialText(data.social_links) });
-    const ownerName = String(data.display_name || 'LUNA').trim();
-    $('#admin-owner-name').textContent = ownerName;
-    $('#admin-owner-avatar').textContent = ownerName.charAt(0) || 'ل';
+    try {
+      const { data, error } = await db.from('creator_profile').select('*').eq('id', 1).single();
+      if (error) { log('error', 'admin-profile-load-failed', error.code); toast('تعذّر تحميل الملف التعريفي.', true); return; }
+      setForm($('#profile-form'), { ...data, social_links:socialText(data.social_links) });
+      const ownerName = String(data.display_name || 'LUNA').trim();
+      $('#admin-owner-name').textContent = ownerName;
+      $('#admin-owner-avatar').textContent = ownerName.charAt(0) || 'ل';
+    } catch (error) {
+      log('error', 'admin-profile-load-request-failed', error.code || error.name);
+      toast('تعذّر الاتصال لتحميل الملف التعريفي.', true);
+    }
   }
   async function saveProfile(event) {
     event.preventDefault();
     const form = event.currentTarget; const values = new FormData(form);
+    const button = $('button[type="submit"]', form);
     const payload = {
       id:1,
       display_name:String(values.get('display_name')).trim(),
@@ -450,11 +493,20 @@
       social_links:parseSocialLinks(values.get('social_links')),
       updated_at:new Date().toISOString()
     };
-    const { error } = await db.from('creator_profile').upsert(payload);
-    if (error) { log('error', 'admin-profile-save-failed', error.code); toast('تعذّر حفظ الملف التعريفي.', true); return; }
-    $('#admin-owner-name').textContent = payload.display_name;
-    $('#admin-owner-avatar').textContent = payload.display_name.charAt(0) || 'ل';
-    toast('تم حفظ الملف التعريفي.');
+    const originalLabel = button.textContent;
+    button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'جارٍ الحفظ…';
+    try {
+      const { error } = await db.from('creator_profile').upsert(payload);
+      if (error) { log('error', 'admin-profile-save-failed', error.code); toast('تعذّر حفظ الملف التعريفي؛ أعد المحاولة.', true); return; }
+      $('#admin-owner-name').textContent = payload.display_name;
+      $('#admin-owner-avatar').textContent = payload.display_name.charAt(0) || 'ل';
+      toast('تم حفظ الملف التعريفي.');
+    } catch (error) {
+      log('error', 'admin-profile-save-request-failed', error.code || error.name);
+      toast('تعذّر الاتصال أثناء حفظ الملف التعريفي؛ أعد المحاولة.', true);
+    } finally {
+      button.disabled = false; button.removeAttribute('aria-busy'); button.textContent = originalLabel;
+    }
   }
   function resetItemForm() {
     const form = $('#item-form'); form.reset(); form.elements.namedItem('id').value = '';
@@ -476,36 +528,63 @@
       updated_at:new Date().toISOString()
     };
     if (!payload.title) { toast('أدخل عنواناً للمحتوى.', true); return; }
-    button.disabled = true;
+    const originalLabel = button.textContent;
+    button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'جارٍ حفظ المحتوى…';
     let uploadedPath = '';
-    const file = values.get('media');
-    if (file instanceof File && file.size) {
-      const allowed = ['image/jpeg','image/png','image/webp','image/avif','video/mp4','video/webm'];
-      if (!allowed.includes(file.type) || file.size > 20 * 1024 * 1024) { button.disabled = false; toast('اختر صورة أو فيديو مدعوماً بحجم لا يتجاوز 20 ميغابايت.', true); return; }
-      const extension = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
-      uploadedPath = `${crypto.randomUUID()}.${extension}`;
-      const { error } = await db.storage.from(CONFIG.bucket).upload(uploadedPath, file, { contentType:file.type, upsert:false });
-      if (error) { button.disabled = false; log('error', 'media-upload-failed', error.name); toast('تعذّر رفع الوسيط.', true); return; }
-      payload.media_path = uploadedPath;
-    } else if (old) payload.media_path = old.media_path;
-    const query = old ? db.from('creator_items').update(payload).eq('id', old.id).select().single() : db.from('creator_items').insert(payload).select().single();
-    const { data, error } = await query;
-    button.disabled = false;
-    if (error) {
-      if (uploadedPath) await db.storage.from(CONFIG.bucket).remove([uploadedPath]);
-      log('error', 'admin-item-save-failed', error.code);
-      toast(error.code === '23505' ? 'هذا الرابط المختصر مستخدم؛ اختر رابطاً آخر.' : 'تعذّر حفظ المحتوى.', true);
-      return;
+    try {
+      const file = values.get('media');
+      if (file instanceof File && file.size) {
+        const allowed = ['image/jpeg','image/png','image/webp','image/avif','video/mp4','video/webm'];
+        if (!allowed.includes(file.type) || file.size > 20 * 1024 * 1024) {
+          toast('اختر صورة أو فيديو مدعوماً بحجم لا يتجاوز 20 ميغابايت.', true); return;
+        }
+        const extension = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+        const newPath = `${crypto.randomUUID()}.${extension}`;
+        const { error:uploadError } = await db.storage.from(CONFIG.bucket).upload(newPath, file, { contentType:file.type, upsert:false });
+        if (uploadError) {
+          log('error', 'media-upload-failed', uploadError.name || uploadError.statusCode);
+          toast('تعذّر رفع الصورة أو الفيديو؛ تحقق من الاتصال ثم أعد المحاولة.', true); return;
+        }
+        uploadedPath = newPath;
+        payload.media_path = newPath;
+      } else if (old) payload.media_path = old.media_path;
+      const query = old ? db.from('creator_items').update(payload).eq('id', old.id).select().single() : db.from('creator_items').insert(payload).select().single();
+      const { data, error } = await query;
+      if (error) {
+        log('error', 'admin-item-save-failed', error.code);
+        toast(error.code === '23505' ? 'هذا الرابط المختصر مستخدم؛ اختر رابطاً آخر.' : 'تعذّر حفظ المحتوى؛ أعد المحاولة.', true);
+        return;
+      }
+      if (old?.media_path && uploadedPath) {
+        db.storage.from(CONFIG.bucket).remove([old.media_path]).then(({ error:cleanupError }) => {
+          if (cleanupError) log('warn', 'old-media-cleanup-failed', cleanupError.name || cleanupError.statusCode);
+        }).catch(cleanupError => log('warn', 'old-media-cleanup-failed', cleanupError.name));
+      }
+      uploadedPath = '';
+      log('info', 'content-saved', data.id);
+      toast('تم حفظ المحتوى.'); resetItemForm(); await loadAdminItems();
+    } catch (error) {
+      log('error', 'admin-item-save-request-failed', error.code || error.name);
+      toast('تعذّر الاتصال أثناء حفظ المحتوى؛ أعد المحاولة.', true);
+    } finally {
+      if (uploadedPath) {
+        db.storage.from(CONFIG.bucket).remove([uploadedPath]).then(({ error:cleanupError }) => {
+          if (cleanupError) log('warn', 'media-upload-cleanup-failed', cleanupError.name || cleanupError.statusCode);
+        }).catch(cleanupError => log('warn', 'media-upload-cleanup-failed', cleanupError.name));
+      }
+      button.disabled = false; button.removeAttribute('aria-busy'); button.textContent = originalLabel;
     }
-    if (old?.media_path && uploadedPath) await db.storage.from(CONFIG.bucket).remove([old.media_path]);
-    log('info', 'content-saved', data.id);
-    toast('تم حفظ المحتوى.'); resetItemForm(); await loadAdminItems();
   }
   async function loadAdminItems() {
-    const { data, error } = await db.from('creator_items').select('*').order('created_at', { ascending:false });
-    if (error) { log('error', 'admin-items-load-failed', error.code); toast('تعذّر تحميل مكتبة المحتوى.', true); return; }
-    items = data || [];
-    $('#admin-items').innerHTML = items.length ? items.map(item => `<div class="admin-row" data-3d data-3d-strength="0.45"><p><strong>${escapeHtml(item.title)}</strong><small>${item.kind === 'work' ? 'عمل إبداعي' : 'فكرة أو منشور'}<span class="status-pill ${item.is_published ? 'live' : ''}">${item.is_published ? 'منشور' : 'مسودة'}</span></small></p><div class="admin-actions"><button type="button" data-edit-item="${item.id}">تعديل</button><button type="button" class="danger" data-delete-item="${item.id}">حذف</button></div></div>`).join('') : '<p class="empty-state">أضف أول عمل أو منشور من النموذج أعلاه.</p>';
+    try {
+      const { data, error } = await db.from('creator_items').select('*').order('created_at', { ascending:false });
+      if (error) { log('error', 'admin-items-load-failed', error.code); toast('تعذّر تحميل مكتبة المحتوى.', true); return; }
+      items = data || [];
+      $('#admin-items').innerHTML = items.length ? items.map(item => `<div class="admin-row" data-3d data-3d-strength="0.45"><p><strong>${escapeHtml(item.title)}</strong><small>${item.kind === 'work' ? 'عمل إبداعي' : 'فكرة أو منشور'}<span class="status-pill ${item.is_published ? 'live' : ''}">${item.is_published ? 'منشور' : 'مسودة'}</span></small></p><div class="admin-actions"><button type="button" data-edit-item="${item.id}">تعديل</button><button type="button" class="danger" data-delete-item="${item.id}">حذف</button></div></div>`).join('') : '<p class="empty-state">أضف أول عمل أو منشور من النموذج أعلاه.</p>';
+    } catch (error) {
+      log('error', 'admin-items-load-request-failed', error.code || error.name);
+      toast('تعذّر الاتصال لتحميل مكتبة المحتوى.', true);
+    }
   }
   async function handleItemAction(event) {
     const edit = event.target.closest('[data-edit-item]');
@@ -515,24 +594,50 @@
     }
     const remove = event.target.closest('[data-delete-item]');
     if (remove) {
-      const item = items.find(entry => entry.id === remove.dataset.deleteItem); if (!item || !confirm(`حذف «${item.title}»؟`)) return;
-      const { error } = await db.from('creator_items').delete().eq('id', item.id);
-      if (error) { log('error', 'admin-item-delete-failed', error.code); toast('تعذّر حذف المحتوى.', true); return; }
-      if (item.media_path) await db.storage.from(CONFIG.bucket).remove([item.media_path]);
-      toast('تم حذف المحتوى.'); await Promise.all([loadAdminItems(), loadAdminComments()]);
+      const item = items.find(entry => entry.id === remove.dataset.deleteItem); if (!item || remove.disabled || !confirm(`حذف «${item.title}»؟`)) return;
+      remove.disabled = true; remove.setAttribute('aria-busy', 'true');
+      try {
+        const { error } = await db.from('creator_items').delete().eq('id', item.id);
+        if (error) { log('error', 'admin-item-delete-failed', error.code); toast('تعذّر حذف المحتوى؛ أعد المحاولة.', true); return; }
+        if (item.media_path) {
+          db.storage.from(CONFIG.bucket).remove([item.media_path]).then(({ error:cleanupError }) => {
+            if (cleanupError) log('warn', 'deleted-media-cleanup-failed', cleanupError.name || cleanupError.statusCode);
+          }).catch(cleanupError => log('warn', 'deleted-media-cleanup-failed', cleanupError.name));
+        }
+        toast('تم حذف المحتوى.'); await Promise.all([loadAdminItems(), loadAdminComments()]);
+      } catch (error) {
+        log('error', 'admin-item-delete-request-failed', error.code || error.name);
+        toast('تعذّر الاتصال أثناء حذف المحتوى؛ أعد المحاولة.', true);
+      } finally {
+        remove.disabled = false; remove.removeAttribute('aria-busy');
+      }
     }
   }
   async function loadAdminComments() {
-    const { data, error } = await db.from('creator_comments').select('id,item_id,author_name,body,created_at').order('created_at', { ascending:false }).limit(100);
-    if (error) { log('error', 'admin-comments-load-failed', error.code); toast('تعذّر تحميل التعليقات.', true); return; }
-    const titles = new Map(items.map(item => [item.id, item.title]));
-    $('#admin-comments').innerHTML = data.length ? data.map(comment => `<div class="admin-row" data-3d data-3d-strength="0.45"><p class="admin-comment"><strong>${escapeHtml(comment.author_name || 'زائر')}</strong><small>${escapeHtml(titles.get(comment.item_id) || 'محتوى محذوف')} · ${formatDate(comment.created_at)}</small>${escapeHtml(comment.body)}</p><div class="admin-actions"><button class="danger" type="button" data-delete-comment="${comment.id}">حذف التعليق</button></div></div>`).join('') : '<p class="empty-state">لا توجد تعليقات حتى الآن.</p>';
+    try {
+      const { data, error } = await db.from('creator_comments').select('id,item_id,author_name,body,created_at').order('created_at', { ascending:false }).limit(100);
+      if (error) { log('error', 'admin-comments-load-failed', error.code); toast('تعذّر تحميل التعليقات.', true); return; }
+      const comments = data || [];
+      const titles = new Map(items.map(item => [item.id, item.title]));
+      $('#admin-comments').innerHTML = comments.length ? comments.map(comment => `<div class="admin-row" data-3d data-3d-strength="0.45"><p class="admin-comment"><strong>${escapeHtml(comment.author_name || 'زائر')}</strong><small>${escapeHtml(titles.get(comment.item_id) || 'محتوى محذوف')} · ${formatDate(comment.created_at)}</small>${escapeHtml(comment.body)}</p><div class="admin-actions"><button class="danger" type="button" data-delete-comment="${comment.id}">حذف التعليق</button></div></div>`).join('') : '<p class="empty-state">لا توجد تعليقات حتى الآن.</p>';
+    } catch (error) {
+      log('error', 'admin-comments-load-request-failed', error.code || error.name);
+      toast('تعذّر الاتصال لتحميل التعليقات.', true);
+    }
   }
   async function handleCommentAction(event) {
-    const button = event.target.closest('[data-delete-comment]'); if (!button || !confirm('حذف هذا التعليق؟')) return;
-    const { error } = await db.from('creator_comments').delete().eq('id', button.dataset.deleteComment);
-    if (error) { log('error', 'admin-comment-delete-failed', error.code); toast('تعذّر حذف التعليق.', true); return; }
-    toast('تم حذف التعليق.'); await loadAdminComments();
+    const button = event.target.closest('[data-delete-comment]'); if (!button || button.disabled || !confirm('حذف هذا التعليق؟')) return;
+    button.disabled = true; button.setAttribute('aria-busy', 'true');
+    try {
+      const { error } = await db.from('creator_comments').delete().eq('id', button.dataset.deleteComment);
+      if (error) { log('error', 'admin-comment-delete-failed', error.code); toast('تعذّر حذف التعليق؛ أعد المحاولة.', true); return; }
+      toast('تم حذف التعليق.'); await loadAdminComments();
+    } catch (error) {
+      log('error', 'admin-comment-delete-request-failed', error.code || error.name);
+      toast('تعذّر الاتصال أثناء حذف التعليق؛ أعد المحاولة.', true);
+    } finally {
+      button.disabled = false; button.removeAttribute('aria-busy');
+    }
   }
 
   function bind3DInteractions() {

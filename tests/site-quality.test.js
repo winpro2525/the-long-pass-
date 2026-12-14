@@ -172,6 +172,28 @@ test('the visual hero and empty-work states keep a clear route to projects and p
   assert.match(js, /لا توجد أعمال منشورة حالياً\. يمكنك التعرّف على صاحب الموقع من صفحة النبذة\./);
 });
 
+test('interactive pages load the locally bundled Supabase client without a CDN dependency', () => {
+  for (const file of ['index.html','works.html','notes.html','about.html','item.html','admin.html']) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(html, /src="assets\/vendor\/supabase\.js"/);
+    assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/@supabase/);
+  }
+  const supabaseSource = fs.readFileSync(path.join(root, 'assets/vendor/supabase.js'), 'utf8');
+  assert.ok(supabaseSource.length > 100000);
+  const vendorContext = { console, setTimeout, clearTimeout, URL, URLSearchParams, TextEncoder, TextDecoder, AbortController, fetch:global.fetch };
+  vm.runInNewContext(supabaseSource, vendorContext);
+  assert.equal(typeof vendorContext.supabase?.createClient, 'function');
+  assert.match(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), /\.\/assets\/vendor\/supabase\.js/);
+});
+
+test('admin save and login flows restore controls after request failures', () => {
+  assert.match(js, /admin-login-request-failed/);
+  assert.match(js, /admin-item-save-request-failed/);
+  assert.match(js, /admin-profile-save-request-failed/);
+  assert.match(js, /button\.removeAttribute\('aria-busy'\); button\.textContent = originalLabel/);
+  assert.match(js, /تعذّر الاتصال أثناء حفظ المحتوى/);
+});
+
 test('admin dashboard sections have an accessible in-page navigation without changing auth hooks', () => {
   const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   for (const id of ['admin-login', 'admin-panel', 'admin-account', 'admin-owner-name', 'login-form', 'profile-form', 'item-form', 'admin-items', 'admin-comments']) assert.match(html, new RegExp(`id="${id}"`), `Missing admin hook: ${id}`);

@@ -1,10 +1,10 @@
-const VERSION = 'tlp-creator-v31';
+const VERSION = 'tlp-creator-v33';
 const SHELL = [
   './', './index.html', './works.html', './notes.html', './about.html', './item.html', './admin.html', './privacy.html',
   './students.html', './announcements.html', './content.html', './exams.html',
   './homework.html', './results.html', './members.html', './hall.html', './chat.html',
   './contact.html', './icons/creator-mark.svg', './assets/app.css', './assets/app.js', './offline.html',
-  './manifest.json', './icons/favicon-32.png', './icons/icon-192.png',
+  './manifest.json', './assets/vendor/supabase.js', './icons/favicon-32.png', './icons/icon-192.png',
   './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];
 
