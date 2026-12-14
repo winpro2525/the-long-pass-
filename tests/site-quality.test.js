@@ -218,6 +218,8 @@ test('attachment objects stay private and downloads require the same visitor to 
   assert.match(downloadFunction, /like_and_comment_required/);
   assert.match(downloadFunction, /is_published: "eq\.true"/);
   assert.match(downloadFunction, /expiresIn: 90/);
+  assert.match(downloadFunction, /new URL\(`\$\{url\}\/storage\/v1\$\{signedPath\}`\)/);
+  assert.match(downloadFunction, /signedUrl\.searchParams\.set\("download", downloadName\)/);
   assert.doesNotMatch(downloadFunction, /request\.headers\.get\("apikey"\) !== anonKey/);
   assert.match(js, /creator-download/);
   assert.match(js, /visitor_key:getVisitorKey\(\)/);

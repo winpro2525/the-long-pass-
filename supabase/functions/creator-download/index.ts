@@ -69,7 +69,13 @@ Deno.serve(async request => {
       return json(503, { error: "download_unavailable" });
     }
     const signed = await signedResponse.json();
-    const signedUrl = new URL(signed.signedURL, url);
+    // Storage returns a path relative to /storage/v1, not the project root.
+    const signedPath = String(signed.signedURL || "");
+    if (!signedPath.startsWith("/object/sign/")) {
+      console.error("creator-download: invalid_signed_path");
+      return json(503, { error: "download_unavailable" });
+    }
+    const signedUrl = new URL(`${url}/storage/v1${signedPath}`);
     const downloadName = attachment.original_name.replace(/[\r\n"\\]/g, "_").slice(0, 240) || "download";
     signedUrl.searchParams.set("download", downloadName);
     return json(200, { download_url: signedUrl.href, expires_in: 90 });
