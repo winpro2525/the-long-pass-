@@ -218,6 +218,7 @@ test('attachment objects stay private and downloads require the same visitor to 
   assert.match(downloadFunction, /like_and_comment_required/);
   assert.match(downloadFunction, /is_published: "eq\.true"/);
   assert.match(downloadFunction, /expiresIn: 90/);
+  assert.doesNotMatch(downloadFunction, /request\.headers\.get\("apikey"\) !== anonKey/);
   assert.match(js, /creator-download/);
   assert.match(js, /visitor_key:getVisitorKey\(\)/);
   assert.match(js, /download_url/);
@@ -349,6 +350,8 @@ test('comment submissions retain a visitor-based rate limit if proxy IP headers 
   assert.match(commentFunction, /const rateLimitIdentity = address \? `ip:\$\{address\}` : `visitor:\$\{visitorKey\}`/);
   assert.match(commentFunction, /rateLimitIdentity\}\|\$\{day\}/);
   assert.doesNotMatch(commentFunction, /if \(!address\) return json\(503/);
+  assert.doesNotMatch(commentFunction, /request\.headers\.get\("apikey"\) !== anonKey/);
+  assert.doesNotMatch(commentFunction, /const anonKey = Deno\.env\.get\("SUPABASE_ANON_KEY"\)/);
   assert.match(js, /const failure = await response\.json\(\)\.catch\(\(\) => \(\{\}\)\)/);
   assert.match(js, /code === 'comment_rejected'/);
   assert.match(js, /response\.status >= 500/);

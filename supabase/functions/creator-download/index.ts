@@ -15,12 +15,11 @@ Deno.serve(async request => {
 
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  if (!url || !serviceKey || !anonKey) {
+  if (!url || !serviceKey) {
     console.error("creator-download: required_environment_missing");
     return json(503, { error: "service_unavailable" });
   }
-  if (request.headers.get("apikey") !== anonKey) return json(401, { error: "unauthorized" });
+  // The Edge gateway validates the public project key; it is not an app secret.
 
   let payload: { item_id?: unknown; attachment_id?: unknown; visitor_key?: unknown };
   try {
