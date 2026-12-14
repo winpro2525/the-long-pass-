@@ -40,14 +40,16 @@ Deno.serve(async request => {
   const address = request.headers.get("cf-connecting-ip")
     || request.headers.get("x-real-ip")
     || request.headers.get("x-forwarded-for")?.split(",")[0].trim();
-  if (!address) return json(503, { error: "rate_limit_unavailable" });
+  // Some proxies omit client-IP headers. Keep submissions available while
+  // retaining a per-visitor rate-limit bucket without storing the raw key.
+  const rateLimitIdentity = address ? `ip:${address}` : `visitor:${visitorKey}`;
 
   try {
     const key = await crypto.subtle.importKey(
       "raw", new TextEncoder().encode(serviceKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
     );
     const day = new Date().toISOString().slice(0, 10);
-    const ipHash = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${address}|${day}`)));
+    const ipHash = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${rateLimitIdentity}|${day}`)));
     const response = await fetch(`${url}/rest/v1/rpc/creator_submit_comment`, {
       method: "POST",
       headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },

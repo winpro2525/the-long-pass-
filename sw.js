@@ -1,4 +1,4 @@
-const VERSION = 'tlp-creator-v34';
+const VERSION = 'tlp-creator-v36';
 const SHELL = [
   './', './index.html', './works.html', './notes.html', './about.html', './item.html', './admin.html', './privacy.html',
   './students.html', './announcements.html', './content.html', './exams.html',

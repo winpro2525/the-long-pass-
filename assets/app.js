@@ -46,6 +46,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   let visitorKey;
+  const VISITOR_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   let items = [];
   let likeCounts = new Map();
   let likedItems = new Set();
@@ -62,7 +63,10 @@
     if (visitorKey) return visitorKey;
     try {
       visitorKey = localStorage.getItem('tlp-visitor-v1');
-      if (!visitorKey) { visitorKey = makeUuid(); localStorage.setItem('tlp-visitor-v1', visitorKey); }
+      if (!VISITOR_UUID.test(visitorKey || '')) {
+        visitorKey = makeUuid();
+        localStorage.setItem('tlp-visitor-v1', visitorKey);
+      }
     } catch { visitorKey = makeUuid(); }
     return visitorKey;
   }
@@ -324,8 +328,21 @@
         body:JSON.stringify({ item_id:itemId, visitor_key:getVisitorKey(), author_name:author || null, body })
       });
       if (!response.ok) {
-        log('warn', 'comment-submit-failed', response.status);
-        toast(response.status === 429 ? 'انتظر قليلاً قبل إرسال تعليق آخر.' : 'لم يُرسل التعليق؛ أعد المحاولة بعد قليل.', true);
+        const failure = await response.json().catch(() => ({}));
+        const code = typeof failure?.error === 'string' ? failure.error : '';
+        log('warn', 'comment-submit-failed', `${response.status}:${code || 'unknown'}`);
+        const message = response.status === 429 || code === 'rate_limited'
+          ? 'انتظر قليلاً قبل إرسال تعليق آخر.'
+          : code === 'invalid_comment'
+            ? 'تحقق من بيانات التعليق ثم أعد المحاولة.'
+            : code === 'comment_rejected'
+              ? 'تعذّر قبول التعليق على هذا المحتوى؛ حدّث الصفحة وحاول مجدداً.'
+              : code === 'unauthorized'
+                ? 'خدمة التعليقات غير مهيأة بشكل صحيح؛ أبلغ مالك الموقع.'
+                : response.status >= 500
+                  ? 'خدمة التعليقات تواجه مشكلة مؤقتة؛ حاول لاحقاً.'
+                  : 'لم يُرسل التعليق؛ أعد المحاولة بعد قليل.';
+        toast(message, true);
         return;
       }
       try { localStorage.setItem('tlp-comment-at', String(Date.now())); } catch {}

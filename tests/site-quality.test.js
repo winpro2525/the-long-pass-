@@ -329,3 +329,27 @@ test('3D pointer updates are coalesced and reduced motion still disables them', 
   const reduced = boot(true);
   assert.equal(reduced.listeners.pointermove, undefined);
 });
+
+test('visitor keys are validated as UUIDs before being reused for likes, comments, or downloads', () => {
+  assert.match(js, /const VISITOR_UUID = \/\^\[0-9a-f\]\{8\}-\[0-9a-f\]\{4\}-\[1-8\]\[0-9a-f\]\{3\}-\[89ab\]\[0-9a-f\]\{3\}-\[0-9a-f\]\{12\}\$\/i/);
+  assert.match(js, /if \(!VISITOR_UUID\.test\(visitorKey \|\| ''\)\)/);
+  assert.match(js, /visitorKey = makeUuid\(\);\s*localStorage\.setItem\('tlp-visitor-v1', visitorKey\)/);
+});
+
+test('privacy disclosures match the shipped local Supabase client and external font', () => {
+  const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
+  assert.match(privacy, /مكتبة الاتصال من ملفات الموقع نفسه/);
+  assert.doesNotMatch(privacy, /مكتبة الاتصال من <code>jsDelivr<\/code>/);
+  assert.match(css, /fonts\.googleapis\.com/);
+  assert.match(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), /tlp-creator-v36/);
+});
+
+test('comment submissions retain a visitor-based rate limit if proxy IP headers are missing and expose useful failure states', () => {
+  const commentFunction = fs.readFileSync(path.join(root, 'supabase/functions/creator-comment/index.ts'), 'utf8');
+  assert.match(commentFunction, /const rateLimitIdentity = address \? `ip:\$\{address\}` : `visitor:\$\{visitorKey\}`/);
+  assert.match(commentFunction, /rateLimitIdentity\}\|\$\{day\}/);
+  assert.doesNotMatch(commentFunction, /if \(!address\) return json\(503/);
+  assert.match(js, /const failure = await response\.json\(\)\.catch\(\(\) => \(\{\}\)\)/);
+  assert.match(js, /code === 'comment_rejected'/);
+  assert.match(js, /response\.status >= 500/);
+});
