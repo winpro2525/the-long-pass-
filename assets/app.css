@@ -167,3 +167,20 @@ body[data-page="admin"] .site-footer{background:var(--admin-canvas)}
 .photo-credit{color:var(--teal);font-size:.68rem;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:680px){.article-illustrated-section{grid-template-columns:1fr;gap:14px}.article-illustration{grid-row:1}.article-illustration-photo{max-width:460px}}
 .article-source{margin-top:12px!important;padding-top:8px;border-top:1px dashed var(--line);font-size:.78rem!important}.article-source a{color:var(--teal);font-weight:800;text-decoration:underline;text-underline-offset:3px}.article-source a:hover{color:var(--accent)}
+/* Private attachments are surfaced as gated, server-authorized downloads. */
+.attachment-downloads{margin-top:28px;padding:clamp(18px,3vw,26px);border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.attachment-downloads h2{margin:0;font-size:1.15rem}
+.attachment-gate-note{margin:5px 0 14px;color:var(--muted);font-size:.86rem}
+.attachment-downloads ul{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.attachment-downloads li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.attachment-file-info{display:grid;min-width:0;gap:2px}
+.attachment-file-info b{overflow-wrap:anywhere}
+.attachment-file-info small{color:var(--muted);font-size:.75rem}
+.attachment-downloads .button{flex:none}
+.attachment-downloads button[aria-busy="true"]{cursor:wait}
+@media(max-width:560px){.attachment-downloads li{align-items:stretch;flex-direction:column}.attachment-downloads .button{width:100%}}
+.admin-item-copy{display:grid;min-width:0;flex:1;gap:8px}
+.admin-attachment-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.admin-attachment-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:.78rem}
+.admin-attachment-list li span{min-width:0;overflow-wrap:anywhere}
+.admin-attachment-list button{flex:none;border:1px solid var(--line);border-radius:9px;padding:4px 8px;background:var(--surface-2);color:#b42332;cursor:pointer;font-size:.72rem}

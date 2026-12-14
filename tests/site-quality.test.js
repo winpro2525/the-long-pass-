@@ -194,6 +194,35 @@ test('admin save and login flows restore controls after request failures', () =>
   assert.match(js, /تعذّر الاتصال أثناء حفظ المحتوى/);
 });
 
+test('admins can attach arbitrary file types separately from the post cover', () => {
+  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  assert.match(html, /غلاف المنشور \(صورة أو فيديو\)/);
+  assert.match(html, /name="attachments" type="file" accept="\*\/\*" multiple/);
+  assert.match(js, /values\.getAll\('attachments'\)/);
+  assert.match(js, /creator-attachments'\)\.upload/);
+  assert.match(js, /creator_attachments\(id,original_name,mime_type,byte_size,created_at\)/);
+  assert.match(js, /data-delete-attachment/);
+  assert.ok(fs.existsSync(path.join(root, 'supabase/migrations/20261214081506_creator_attachments_private_downloads.sql')));
+  assert.ok(fs.existsSync(path.join(root, 'supabase/functions/creator-download/index.ts')));
+});
+
+test('attachment objects stay private and downloads require the same visitor to like and comment', () => {
+  const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261214081506_creator_attachments_private_downloads.sql'), 'utf8');
+  const downloadFunction = fs.readFileSync(path.join(root, 'supabase/functions/creator-download/index.ts'), 'utf8');
+  assert.match(migration, /values \('creator-attachments', 'creator-attachments', false/);
+  assert.match(migration, /creator_attachments_storage_admin_insert/);
+  assert.match(migration, /public\.is_admin\(\)/);
+  assert.match(migration, /references public\.creator_items\(id\) on delete cascade/);
+  assert.match(downloadFunction, /creator_likes/);
+  assert.match(downloadFunction, /creator_comments/);
+  assert.match(downloadFunction, /like_and_comment_required/);
+  assert.match(downloadFunction, /is_published: "eq\.true"/);
+  assert.match(downloadFunction, /expiresIn: 90/);
+  assert.match(js, /creator-download/);
+  assert.match(js, /visitor_key:getVisitorKey\(\)/);
+  assert.match(js, /download_url/);
+});
+
 test('admin dashboard sections have an accessible in-page navigation without changing auth hooks', () => {
   const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   for (const id of ['admin-login', 'admin-panel', 'admin-account', 'admin-owner-name', 'login-form', 'profile-form', 'item-form', 'admin-items', 'admin-comments']) assert.match(html, new RegExp(`id="${id}"`), `Missing admin hook: ${id}`);

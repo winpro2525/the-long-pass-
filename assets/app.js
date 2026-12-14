@@ -75,6 +75,12 @@
     catch { log('warn', 'like-state-not-persisted'); }
   }
   const formatDate = value => new Intl.DateTimeFormat('ar-DZ', { year:'numeric', month:'short', day:'numeric' }).format(new Date(value));
+  const formatFileSize = value => {
+    const bytes = Math.max(0, Number(value) || 0);
+    if (bytes < 1024) return `${bytes} بايت`;
+    if (bytes < 1024 * 1024) return `${new Intl.NumberFormat('ar-DZ', { maximumFractionDigits:1 }).format(bytes / 1024)} كيلوبايت`;
+    return `${new Intl.NumberFormat('ar-DZ', { maximumFractionDigits:1 }).format(bytes / (1024 * 1024))} ميغابايت`;
+  };
   const profileDefaults = { display_name:'LUNA', tagline:'مساحة للأعمال والأفكار الإبداعية', bio:'أشارك هنا تجاربي ومشاريعي الإبداعية.', avatar_path:'', contact_email:'', social_links:{} };
 
   async function loadProfile() {
@@ -110,7 +116,7 @@
   }
 
   async function loadItems() {
-    const { data, error } = await db.from('creator_items').select('id,slug,kind,title,summary,body,media_path,external_url,is_featured,created_at').eq('is_published', true).order('is_featured', { ascending:false }).order('sort_order').order('created_at', { ascending:false });
+    const { data, error } = await db.from('creator_items').select('id,slug,kind,title,summary,body,media_path,external_url,is_featured,created_at,creator_attachments(id,original_name,mime_type,byte_size,created_at)').eq('is_published', true).order('is_featured', { ascending:false }).order('sort_order').order('created_at', { ascending:false });
     if (error) throw error;
     items = data || [];
     const [{ data: counts, error: countError }, { data: comments, error: commentError }] = await Promise.all([
@@ -253,6 +259,11 @@
     return `<div class="article-illustrated-body">${sections}</div>`;
   }
 
+  function renderAttachmentDownloads(item) {
+    const attachments = Array.isArray(item.creator_attachments) ? item.creator_attachments : [];
+    if (!attachments.length) return '';
+    return `<section class="attachment-downloads" aria-labelledby="attachment-download-heading"><h2 id="attachment-download-heading">ملفات مرفقة</h2><p class="attachment-gate-note">للتنزيل، اضغط إعجاباً واكتب تعليقاً واحداً على هذا المنشور أولاً.</p><ul>${attachments.map(file => `<li><span class="attachment-file-info"><b>${escapeHtml(file.original_name)}</b><small>${formatFileSize(file.byte_size)} · ${escapeHtml(file.mime_type || 'ملف')}</small></span><button class="button button-secondary" type="button" data-download-attachment="${escapeHtml(file.id)}" data-item-id="${escapeHtml(item.id)}">تنزيل</button></li>`).join('')}</ul></section>`;
+  }
   function renderItem(item) {
     const root = $('#item-content');
     if (!root) return;
@@ -261,7 +272,7 @@
     const url = photo?.url || mediaUrl(item.media_path);
     const media = url ? (/\.(mp4|webm)(\?|$)/i.test(url) ? `<video controls playsinline preload="metadata" src="${escapeHtml(url)}"></video>` : `<img src="${escapeHtml(url)}" alt="${escapeHtml(photo?.alt || item.title)}">${photo ? `<p class="cover-photo-credit">الصورة: <a href="${escapeHtml(photo.source)}" target="_blank" rel="noopener noreferrer">Pexels</a></p>` : ''}`) : '';
     const external = safeUrl(item.external_url || '');
-    root.innerHTML = `<p class="eyebrow">${kind} · ${formatDate(item.created_at)}</p><h1>${escapeHtml(item.title)}</h1><p class="item-summary">${escapeHtml(item.summary)}</p>${media ? `<div class="item-media">${media}</div>` : ''}<div class="item-body">${renderArticleBody(item.body)}</div>${external ? `<p><a class="button button-secondary" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">زيارة رابط العمل</a></p>` : ''}`;
+    root.innerHTML = `<p class="eyebrow">${kind} · ${formatDate(item.created_at)}</p><h1>${escapeHtml(item.title)}</h1><p class="item-summary">${escapeHtml(item.summary)}</p>${media ? `<div class="item-media">${media}</div>` : ''}<div class="item-body">${renderArticleBody(item.body)}</div>${renderAttachmentDownloads(item)}${external ? `<p><a class="button button-secondary" href="${escapeHtml(external)}" target="_blank" rel="noopener noreferrer">زيارة رابط العمل</a></p>` : ''}`;
     document.title = `${item.title} — LUNA`;
     const shareDescription = String(item.summary || item.body || 'عمل إبداعي من LUNA.').slice(0, 200);
     const shareUrl = new URL(location.href); shareUrl.searchParams.set('id', item.id);
@@ -343,6 +354,43 @@
       toast('تعذّر الاتصال لتسجيل الإعجاب؛ أعد المحاولة.', true);
     } finally {
       button.disabled = false; button.removeAttribute('aria-busy');
+    }
+  }
+
+  async function downloadAttachment(button) {
+    const attachmentId = button.dataset.downloadAttachment;
+    const itemId = button.dataset.itemId;
+    if (!attachmentId || !itemId || button.disabled) return;
+    const originalLabel = button.textContent;
+    button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'جارٍ التحقق…';
+    try {
+      const { data, error } = await db.functions.invoke('creator-download', {
+        body: { item_id:itemId, attachment_id:attachmentId, visitor_key:getVisitorKey() }
+      });
+      let reason = data?.error || '';
+      if (error) {
+        try {
+          const response = error.context;
+          const payload = response?.clone ? await response.clone().json() : null;
+          reason = payload?.error || reason;
+        } catch {}
+        if (reason === 'like_and_comment_required') {
+          toast('قبل التنزيل، اضغط إعجاباً واكتب تعليقاً واحداً على هذا المنشور.', true); return;
+        }
+        log('warn', 'attachment-download-request-failed', error.name || error.message);
+        toast('تعذّر تجهيز التنزيل؛ أعد المحاولة.', true); return;
+      }
+      if (reason === 'like_and_comment_required') {
+        toast('قبل التنزيل، اضغط إعجاباً واكتب تعليقاً واحداً على هذا المنشور.', true); return;
+      }
+      const downloadUrl = new URL(data?.download_url || '');
+      if (downloadUrl.origin !== new URL(CONFIG.url).origin) throw new Error('unexpected_download_origin');
+      window.location.assign(downloadUrl.href);
+    } catch (error) {
+      log('warn', 'attachment-download-failed', error.name || error.message);
+      toast('تعذّر تجهيز الملف للتنزيل؛ حاول بعد تسجيل الإعجاب وكتابة تعليق.', true);
+    } finally {
+      button.disabled = false; button.removeAttribute('aria-busy'); button.textContent = originalLabel;
     }
   }
 
@@ -516,6 +564,7 @@
     event.preventDefault();
     const form = event.currentTarget; const values = new FormData(form); const button = $('button[type="submit"]', form);
     const old = items.find(item => item.id === values.get('id'));
+    const files = values.getAll('attachments').filter(file => file instanceof File && file.size > 0);
     const payload = {
       kind:values.get('kind') === 'note' ? 'note' : 'work',
       title:String(values.get('title') || '').trim(),
@@ -528,26 +577,52 @@
       updated_at:new Date().toISOString()
     };
     if (!payload.title) { toast('أدخل عنواناً للمحتوى.', true); return; }
+    if (files.length > 10) { toast('يمكن إرفاق عشرة ملفات كحد أقصى في كل مرة.', true); return; }
+    if (files.some(file => file.size > 50 * 1024 * 1024)) { toast('يجب ألا يتجاوز حجم الملف الواحد 50 ميغابايت.', true); return; }
     const originalLabel = button.textContent;
     button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'جارٍ حفظ المحتوى…';
-    let uploadedPath = '';
+    let uploadedCoverPath = '';
+    let coverCommitted = false;
+    let uploadedAttachments = [];
+    let attachmentsCommitted = false;
     try {
-      const file = values.get('media');
-      if (file instanceof File && file.size) {
+      const cover = values.get('media');
+      if (cover instanceof File && cover.size) {
         const allowed = ['image/jpeg','image/png','image/webp','image/avif','video/mp4','video/webm'];
-        if (!allowed.includes(file.type) || file.size > 20 * 1024 * 1024) {
-          toast('اختر صورة أو فيديو مدعوماً بحجم لا يتجاوز 20 ميغابايت.', true); return;
+        if (!allowed.includes(cover.type) || cover.size > 20 * 1024 * 1024) {
+          toast('اختر غلافاً بصيغة صورة أو فيديو مدعومة وبحجم لا يتجاوز 20 ميغابايت.', true); return;
         }
-        const extension = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
-        const newPath = `${crypto.randomUUID()}.${extension}`;
-        const { error:uploadError } = await db.storage.from(CONFIG.bucket).upload(newPath, file, { contentType:file.type, upsert:false });
-        if (uploadError) {
-          log('error', 'media-upload-failed', uploadError.name || uploadError.statusCode);
-          toast('تعذّر رفع الصورة أو الفيديو؛ تحقق من الاتصال ثم أعد المحاولة.', true); return;
+        const extension = cover.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+        uploadedCoverPath = `${crypto.randomUUID()}.${extension}`;
+        const { error:coverError } = await db.storage.from(CONFIG.bucket).upload(uploadedCoverPath, cover, { contentType:cover.type, upsert:false });
+        if (coverError) {
+          log('error', 'media-upload-failed', coverError.name || coverError.statusCode);
+          toast('تعذّر رفع الغلاف؛ تحقق من الاتصال ثم أعد المحاولة.', true); return;
         }
-        uploadedPath = newPath;
-        payload.media_path = newPath;
+        payload.media_path = uploadedCoverPath;
       } else if (old) payload.media_path = old.media_path;
+
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index];
+        const extension = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'bin';
+        const storagePath = `${crypto.randomUUID()}.${extension}`;
+        button.textContent = `رفع المرفقات ${index + 1}/${files.length}…`;
+        const { error:attachmentUploadError } = await db.storage.from('creator-attachments').upload(storagePath, file, {
+          contentType:file.type || 'application/octet-stream', upsert:false
+        });
+        if (attachmentUploadError) {
+          log('error', 'attachment-upload-failed', attachmentUploadError.name || attachmentUploadError.statusCode);
+          toast('تعذّر رفع أحد الملفات؛ لم تُحفظ المرفقات. تحقق من الاتصال والحجم.', true); return;
+        }
+        uploadedAttachments.push({
+          storage_path:storagePath,
+          original_name:file.name.replace(/[\\/\u0000-\u001f\u007f]/g, '_').trim().slice(0, 255) || 'download',
+          mime_type:(file.type || 'application/octet-stream').slice(0, 255),
+          byte_size:file.size
+        });
+      }
+
+      button.textContent = 'جارٍ حفظ المحتوى…';
       const query = old ? db.from('creator_items').update(payload).eq('id', old.id).select().single() : db.from('creator_items').insert(payload).select().single();
       const { data, error } = await query;
       if (error) {
@@ -555,38 +630,77 @@
         toast(error.code === '23505' ? 'هذا الرابط المختصر مستخدم؛ اختر رابطاً آخر.' : 'تعذّر حفظ المحتوى؛ أعد المحاولة.', true);
         return;
       }
-      if (old?.media_path && uploadedPath) {
+      coverCommitted = Boolean(uploadedCoverPath);
+      if (old?.media_path && uploadedCoverPath) {
         db.storage.from(CONFIG.bucket).remove([old.media_path]).then(({ error:cleanupError }) => {
           if (cleanupError) log('warn', 'old-media-cleanup-failed', cleanupError.name || cleanupError.statusCode);
         }).catch(cleanupError => log('warn', 'old-media-cleanup-failed', cleanupError.name));
       }
-      uploadedPath = '';
+
+      if (uploadedAttachments.length) {
+        const attachmentRows = uploadedAttachments.map(file => ({ item_id:data.id, ...file }));
+        const { error:attachmentInsertError } = await db.from('creator_attachments').insert(attachmentRows);
+        if (attachmentInsertError) {
+          log('error', 'attachment-metadata-save-failed', attachmentInsertError.code);
+          if (!old) form.elements.namedItem('id').value = data.id;
+          await loadAdminItems();
+          toast('تم حفظ المحتوى، لكن تعذّر ربط الملفات به. أعد فتح العمل وحاول إرفاقها مجدداً.', true);
+          return;
+        }
+        attachmentsCommitted = true;
+      }
+      uploadedAttachments = [];
       log('info', 'content-saved', data.id);
-      toast('تم حفظ المحتوى.'); resetItemForm(); await loadAdminItems();
+      toast('تم حفظ المحتوى ومرفقاته.'); resetItemForm(); await loadAdminItems();
     } catch (error) {
       log('error', 'admin-item-save-request-failed', error.code || error.name);
       toast('تعذّر الاتصال أثناء حفظ المحتوى؛ أعد المحاولة.', true);
     } finally {
-      if (uploadedPath) {
-        db.storage.from(CONFIG.bucket).remove([uploadedPath]).then(({ error:cleanupError }) => {
+      if (uploadedCoverPath && !coverCommitted) {
+        db.storage.from(CONFIG.bucket).remove([uploadedCoverPath]).then(({ error:cleanupError }) => {
           if (cleanupError) log('warn', 'media-upload-cleanup-failed', cleanupError.name || cleanupError.statusCode);
         }).catch(cleanupError => log('warn', 'media-upload-cleanup-failed', cleanupError.name));
+      }
+      if (uploadedAttachments.length && !attachmentsCommitted) {
+        const paths = uploadedAttachments.map(file => file.storage_path);
+        db.storage.from('creator-attachments').remove(paths).then(({ error:cleanupError }) => {
+          if (cleanupError) log('warn', 'attachment-upload-cleanup-failed', cleanupError.name || cleanupError.statusCode);
+        }).catch(cleanupError => log('warn', 'attachment-upload-cleanup-failed', cleanupError.name));
       }
       button.disabled = false; button.removeAttribute('aria-busy'); button.textContent = originalLabel;
     }
   }
   async function loadAdminItems() {
     try {
-      const { data, error } = await db.from('creator_items').select('*').order('created_at', { ascending:false });
+      const { data, error } = await db.from('creator_items').select('*,creator_attachments(*)').order('created_at', { ascending:false });
       if (error) { log('error', 'admin-items-load-failed', error.code); toast('تعذّر تحميل مكتبة المحتوى.', true); return; }
       items = data || [];
-      $('#admin-items').innerHTML = items.length ? items.map(item => `<div class="admin-row" data-3d data-3d-strength="0.45"><p><strong>${escapeHtml(item.title)}</strong><small>${item.kind === 'work' ? 'عمل إبداعي' : 'فكرة أو منشور'}<span class="status-pill ${item.is_published ? 'live' : ''}">${item.is_published ? 'منشور' : 'مسودة'}</span></small></p><div class="admin-actions"><button type="button" data-edit-item="${item.id}">تعديل</button><button type="button" class="danger" data-delete-item="${item.id}">حذف</button></div></div>`).join('') : '<p class="empty-state">أضف أول عمل أو منشور من النموذج أعلاه.</p>';
+      $('#admin-items').innerHTML = items.length ? items.map(item => `<div class="admin-row" data-3d data-3d-strength="0.45"><div class="admin-item-copy"><p><strong>${escapeHtml(item.title)}</strong><small>${item.kind === 'work' ? 'عمل إبداعي' : 'فكرة أو منشور'}<span class="status-pill ${item.is_published ? 'live' : ''}">${item.is_published ? 'منشور' : 'مسودة'}</span></small></p>${(item.creator_attachments || []).length ? `<ul class="admin-attachment-list">${item.creator_attachments.map(file => `<li><span>${escapeHtml(file.original_name)} · ${formatFileSize(file.byte_size)}</span><button type="button" class="danger" data-delete-attachment="${escapeHtml(file.id)}">إزالة الملف</button></li>`).join('')}</ul>` : ''}</div><div class="admin-actions"><button type="button" data-edit-item="${item.id}">تعديل</button><button type="button" class="danger" data-delete-item="${item.id}">حذف</button></div></div>`).join('') : '<p class="empty-state">أضف أول عمل أو منشور من النموذج أعلاه.</p>';
     } catch (error) {
       log('error', 'admin-items-load-request-failed', error.code || error.name);
       toast('تعذّر الاتصال لتحميل مكتبة المحتوى.', true);
     }
   }
   async function handleItemAction(event) {
+    const removeAttachment = event.target.closest('[data-delete-attachment]');
+    if (removeAttachment) {
+      if (removeAttachment.disabled || !confirm('إزالة هذا الملف المرفق؟')) return;
+      const attachment = items.flatMap(item => item.creator_attachments || []).find(file => file.id === removeAttachment.dataset.deleteAttachment);
+      if (!attachment) return;
+      removeAttachment.disabled = true;
+      try {
+        const { error } = await db.from('creator_attachments').delete().eq('id', attachment.id);
+        if (error) { log('error', 'admin-attachment-delete-failed', error.code); toast('تعذّر إزالة الملف؛ أعد المحاولة.', true); return; }
+        db.storage.from('creator-attachments').remove([attachment.storage_path]).then(({ error:cleanupError }) => {
+          if (cleanupError) log('warn', 'attachment-object-cleanup-failed', cleanupError.name || cleanupError.statusCode);
+        }).catch(cleanupError => log('warn', 'attachment-object-cleanup-failed', cleanupError.name));
+        toast('تمت إزالة الملف المرفق.'); await loadAdminItems();
+      } catch (error) {
+        log('error', 'admin-attachment-delete-request-failed', error.code || error.name);
+        toast('تعذّر الاتصال لإزالة الملف؛ أعد المحاولة.', true);
+      } finally { removeAttachment.disabled = false; }
+      return;
+    }
     const edit = event.target.closest('[data-edit-item]');
     if (edit) {
       const item = items.find(entry => entry.id === edit.dataset.editItem); if (!item) return;
@@ -603,6 +717,12 @@
           db.storage.from(CONFIG.bucket).remove([item.media_path]).then(({ error:cleanupError }) => {
             if (cleanupError) log('warn', 'deleted-media-cleanup-failed', cleanupError.name || cleanupError.statusCode);
           }).catch(cleanupError => log('warn', 'deleted-media-cleanup-failed', cleanupError.name));
+        }
+        const attachmentPaths = (item.creator_attachments || []).map(file => file.storage_path);
+        if (attachmentPaths.length) {
+          db.storage.from('creator-attachments').remove(attachmentPaths).then(({ error:cleanupError }) => {
+            if (cleanupError) log('warn', 'deleted-attachments-cleanup-failed', cleanupError.name || cleanupError.statusCode);
+          }).catch(cleanupError => log('warn', 'deleted-attachments-cleanup-failed', cleanupError.name));
         }
         toast('تم حذف المحتوى.'); await Promise.all([loadAdminItems(), loadAdminComments()]);
       } catch (error) {
@@ -780,6 +900,8 @@
   }
 
   document.addEventListener('click', event => {
+    const download = event.target.closest('[data-download-attachment]');
+    if (download) downloadAttachment(download);
     const button = event.target.closest('[data-like]');
     if (button) toggleLike(button);
   });
